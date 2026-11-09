@@ -1,5 +1,13 @@
 [
   {
+    "version": "2026.11.09.1",
+    "date": "2026-11-09",
+    "changes": [
+      "New document: 902, British Virgin Islands, ‘A Safe, Secure and Resilient Virgin Islands’ Security Strategy 2026. It adds a new territory, so the collection now has 836 documents from 126 countries and territories (1,394,942 searchable passages). It arrives with the data update.",
+      "The download page (start_here.html) now opens from the site address, and the README gives a direct link to the installer zip instead of pointing to a button that is not shown on the web page. The user guide and Masterclass figures are updated to 836 documents and 126 countries."
+    ]
+  },
+  {
     "version": "2026.11.05.1",
     "date": "2026-11-05",
     "changes": [

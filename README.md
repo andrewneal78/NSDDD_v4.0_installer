@@ -2,7 +2,7 @@
 
 > **Pre-release:** NSDDD 4.0 is a pre-release. The full dataset will be released on Edinburgh DataShare early in the new year, with all the new documents from 2026 plus other additions as they are found; bug fixes are published as updates until then. The installer downloads its data from this project's GitHub release (`data-4.0-pre`), not from DataShare. The DataShare link and citation below refer to 3.5 and will be replaced for the final release. The standalone Windows package (`NSDDD_4.0_Windows.zip` on the [releases page](https://github.com/andrewneal78/NSDDD_v4.0_installer/releases)) is built separately from this repository; its `Setup.bat` downloads the same data during set-up, after which it runs offline. New users should start with `start_here.html`.
 
-Local semantic search across the [National Security and Defence Documents Dataset (NSDDD) v4.0](https://datashare.ed.ac.uk/handle/10283/9182): **835 national security strategy documents from 125 countries, 1987–2026**, with about 1.39 million pre-computed sentence embeddings in English and 38 original languages. You can search in English or in any of those languages, and look up exact terms in the original texts with keyword search.
+Local semantic search across the [National Security and Defence Documents Dataset (NSDDD) v4.0](https://datashare.ed.ac.uk/handle/10283/9182): **836 national security strategy documents from 126 countries, 1987–2026**, with about 1.39 million pre-computed sentence embeddings in English and 38 original languages. You can search in English or in any of those languages, and look up exact terms in the original texts with keyword search.
 
 Search by concept, filter by country, region, organisation, year, and more — entirely offline after installation.
 
@@ -66,7 +66,7 @@ On Debian and Ubuntu the installer needs the `venv` module, which is a separate 
 
 ### Step 1 — Download the installer
 
-Click the green **Code** button on this page, then **Download ZIP**. Extract the ZIP — GitHub will usually create a folder called `NSDDD_v4.0_installer-main`.
+Download the [installer zip](https://github.com/andrewneal78/NSDDD_v4.0_installer/archive/refs/heads/main.zip) (on the GitHub repository page you can instead click the green **Code** button, then **Download ZIP**). Extract the ZIP — GitHub will usually create a folder called `NSDDD_v4.0_installer-main`.
 
 ---
 
@@ -172,7 +172,7 @@ The browser-based interface provides:
   How a term is matched (the same in keyword and Boolean search): a word is an exact word, so `security` does not find `cybersecurity`; the words of a phrase must be separated by a space, or with *Smart phrase matching* (the default) a hyphen or slash, so `cyber security` finds `cyber-security` but not `cybersecurity`; `*` (any letters or digits) and `?` (exactly one) stay inside a word, so `cyber*` finds `cybersecurity` and `"cyber security" OR cybersecurity` finds both forms. Word boundaries are Unicode, so a Russian or German stem does not match inside a longer word, and case is ignored. Chinese, Japanese, Korean and Thai text has no word boundaries and is matched as a substring. Tick *Match inside words* (`match_inside_words` for the AI assistant and API) to find a word where it is part of a longer one, so `Sicherheit` also finds `Sicherheitspolitik`; this suits German, Finnish, Dutch and other languages that build compounds, but it is slower and finds accidental hits such as `hrung` inside `Führung`.
 
 **Filters:**
-- Country (all 125, individually selectable)
+- Country (all 126, individually selectable)
 - UN region and subregion
 - International organisations (NATO, EU, ASEAN, AU, G7, G20, BRICS, Commonwealth, and more)
 - Income group (World Bank classification), democracy status (Freedom House), aid-recipient status (OECD) and V-Dem democracy measures, all taken **for the year each document was published**. A document later than a source's last year uses that last year (income 2024, V-Dem 2025); a document earlier than a source starts (aid status before 1996) has no value there
@@ -193,8 +193,8 @@ The browser-based interface provides:
 
 | | |
 |---|---|
-| Documents | 835 |
-| Countries | 125 |
+| Documents | 836 |
+| Countries | 126 |
 | Coverage | 1987–2026 |
 | Segments | about 1.39 million sentence-level (English for every document, plus the original language for 255 documents) |
 | Embedding model | `Qwen/Qwen3-Embedding-0.6B` (multilingual; 256 dimensions, float16; chosen in a 2026 comparison of eight models) |
