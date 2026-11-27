@@ -173,6 +173,16 @@ def local_version(cwd: Path) -> str:
     return vf.read_text(encoding="utf-8").strip()
 
 
+def local_data_version(cwd: Path) -> str:
+    """The data version this install holds (DATA_STATE.json in the data folder), or '' when it cannot be read."""
+    try:
+        import data_update
+        data_dir, _ = data_update.locate(cwd)
+        return data_update.read_state(data_dir)[0] if data_dir else ""
+    except Exception:
+        return ""
+
+
 def write_local_version(cwd: Path, version: str):
     (cwd / "VERSION").write_text(version.strip() + "\n", encoding="utf-8")
 
@@ -603,12 +613,13 @@ def main():
     cwd = Path(__file__).parent
 
     if args.update_only:
-        before = local_version(cwd)
+        before, data_before = local_version(cwd), local_data_version(cwd)
         with update_lock(cwd) as may_update:
             if may_update:
                 maybe_update(cwd, False, apply=True)
                 maybe_update_data(cwd, apply=True)
-        print(f"Version before: {before or 'unknown'}; now: {local_version(cwd) or 'unknown'}")
+        print(f"Program version before: {before or 'unknown'}; now: {local_version(cwd) or 'unknown'}")
+        print(f"Data version before: {data_before or 'unknown'}; now: {local_data_version(cwd) or 'unknown'}")
         return
 
     with update_lock(cwd) as may_update:

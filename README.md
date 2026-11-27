@@ -1,8 +1,8 @@
 # NSDDD v4.0 — National Security Documents Search
 
-> **Pre-release:** NSDDD 4.0 is a pre-release. The full dataset will be released on Edinburgh DataShare early in the new year, with all the new documents from 2026 plus other additions as they are found; bug fixes are published as updates until then. The installer downloads its data from this project's GitHub release (`data-4.0-pre`), not from DataShare. The DataShare link and citation below refer to 3.5 and will be replaced for the final release. The standalone Windows package (`NSDDD_4.0_Windows.zip` on the [releases page](https://github.com/andrewneal78/NSDDD_v4.0_installer/releases)) is built separately from this repository; its `Setup.bat` downloads the same data during set-up, after which it runs offline. New users should start with `start_here.html`.
+> **Beta pre-release:** NSDDD 4.0 is a beta pre-release. The texts are still being checked against the source PDFs and cleaned. **Check before you cite:** tables and charts are not reproduced reliably, and numbers, dates and amounts should be confirmed in the document's PDF. The full dataset will be released on Edinburgh DataShare in early 2027, with all the new documents from 2026 plus other additions as they are found; bug fixes are published as updates until then. The installer downloads its data from this project's GitHub release (`data-4.0-pre`), not from DataShare. The DataShare link and citation below refer to 3.5 and will be replaced for the final release. The standalone Windows package (`NSDDD_4.0_Windows.zip` on the [releases page](https://github.com/andrewneal78/NSDDD_v4.0_installer/releases)) is built separately from this repository; its `Setup.bat` downloads the same data during set-up, after which it runs offline. New users should start with `start_here.html`.
 
-Local semantic search across the [National Security and Defence Documents Dataset (NSDDD) v4.0](https://datashare.ed.ac.uk/handle/10283/9182): **836 national security strategy documents from 126 countries, 1987–2026**, with about 1.39 million pre-computed sentence embeddings in English and 38 original languages. You can search in English or in any of those languages, and look up exact terms in the original texts with keyword search.
+Local semantic search across the [National Security and Defence Documents Dataset (NSDDD) v4.0](https://datashare.ed.ac.uk/handle/10283/9182): **843 national security strategy documents from 126 countries, 1987–2026**, with about 1.44 million pre-computed sentence embeddings in English and 39 original languages. You can search in English or in any of those languages, and look up exact terms in the original texts with keyword search.
 
 Search by concept, filter by country, region, organisation, year, and more — entirely offline after installation.
 
@@ -139,7 +139,7 @@ is missing, the 'Add AI headings' button is switched off and clusters stay numbe
 
 **New documents and data** are delivered as a *data version* on the `data-4.0-pre` GitHub release. At start-up (and in `--update-only`) the launcher compares it with the installed data and downloads only the zips that changed, checks their SHA-256, and swaps them in only when all are complete; `NSDDD_AUTO_DATA_UPDATE=0` announces without installing, and `--no-data-update` skips the check for one run. The editor publishes a version with `python publish_data_release.py` (see its docstring); the code-side `document_metadata_4.0.csv` and `VERSION` are published in the usual way.
 
-While NSDDD 4.0 is a pre-release, bug fixes are published often. A download install (the Windows package, or a Mac install from the GitHub zip) **checks for a newer version every time you start it while online, installs it, and tells you** in the launcher window and in a green box on the search page. Offline, it starts the version you have.
+While NSDDD 4.0 is a beta pre-release, bug fixes are published often. A download install (the Windows package, or a Mac install from the GitHub zip) **checks for a newer version every time you start it while online, installs it, and tells you** in the launcher window and in a green box on the search page. Offline, it starts the version you have.
 
 ```bash
 python3 launch.py --update-only   # check and install without starting the search page (Update NSDDD.command on a Mac; Update NSDDD.bat in the Windows package)
@@ -193,10 +193,10 @@ The browser-based interface provides:
 
 | | |
 |---|---|
-| Documents | 836 |
+| Documents | 843 |
 | Countries | 126 |
 | Coverage | 1987–2026 |
-| Segments | about 1.39 million sentence-level (English for every document, plus the original language for 255 documents) |
+| Segments | about 1.44 million sentence-level: English for every document, plus the original-language text of all 231 translated documents and of 31 documents published in both an official English and a native edition |
 | Embedding model | `Qwen/Qwen3-Embedding-0.6B` (multilingual; 256 dimensions, float16; chosen in a 2026 comparison of eight models) |
 | Languages | English + translations for 80+ countries |
 | DataShare | https://datashare.ed.ac.uk/handle/10283/9182 |

@@ -53,6 +53,27 @@ def build_viewer_zip(xhr, out):
             z.write(p, p.name)
 
 
+def published_manifest():
+    """The live data_version.json. Tries the same URL the installed copies use, then `gh release download` (the GitHub
+    API route works on networks where the release-download URL answers 504, as on the editor's Mac on 2026-11-09).
+    Stops when neither works: guessing the baseline could publish a manifest that undoes the current release."""
+    m = du.fetch_manifest()
+    if m:
+        return m
+    r = subprocess.run(['gh', 'release', 'download', du.TAG, '-p', du.MANIFEST, '-O', '-', '--repo', f'{du.OWNER}/{du.REPO}'],
+                       capture_output=True, text=True)
+    if r.returncode == 0:
+        try:
+            m = json.loads(r.stdout)
+            if m.get('data_version') and isinstance(m.get('files'), dict):
+                print('Read the live manifest through gh (the release-download URL did not answer).')
+                return m
+        except ValueError:
+            pass
+    sys.exit('Cannot read the live data_version.json (URL and gh both failed): ' + (r.stderr.strip() or 'unreadable manifest')
+             + '\nFix the connection or `gh auth login`, then run again.')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dir', required=True, help='folder holding the changed data zips')
@@ -66,7 +87,7 @@ def main():
     if a.xhr:
         build_viewer_zip(a.xhr, folder / 'viewer_pages.zip')
 
-    current = du.fetch_manifest() or {'data_version': du.BASELINE_VERSION, 'files': {}}
+    current = published_manifest()
     if not du.is_newer(a.version, current['data_version']):
         sys.exit(f'Version {a.version} is not newer than the published {current["data_version"]}.')
     files = {n: dict(i) for n, i in current['files'].items()}

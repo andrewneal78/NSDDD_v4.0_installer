@@ -1,5 +1,15 @@
 [
   {
+    "version": "2026.11.27.1",
+    "date": "2026-11-27",
+    "changes": [
+      "Data update: 843 documents (11 added, 4 duplicates removed), 1,444,647 passages, original-language text for 262 documents; most texts re-checked against their PDFs. It arrives with the data update.",
+      "Beta pre-release warnings in the search tool header, the README, the download page, the user guide and the Masterclass deck: clean-up is ongoing until the full release (early 2027), and tables, figures and numbers should be checked against the PDF.",
+      "The catalogue now has 32 columns: 'Original-language text included' (Yes / No / blank for English-only documents).",
+      "After an update, 'launch.py --update-only' now reports the program version and the data version on separate lines (it showed only the program version, so a data update looked as if nothing had changed)."
+    ]
+  },
+  {
     "version": "2026.11.09.1",
     "date": "2026-11-09",
     "changes": [
