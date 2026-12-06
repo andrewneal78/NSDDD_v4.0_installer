@@ -202,3 +202,9 @@ qrcode_andrewneal78.github.io.png
 
 # Held by launch.py while it installs an update
 .nsddd_update.lock
+
+# launcher state: Python packages last synced to the pins (launch.py sync_requirements)
+.nsddd_requirements.json
+# signed release manifest (written by publish_public.sh on the public branch) and the package lists
+!RELEASE_MANIFEST.json
+!sbom/*.cdx.json

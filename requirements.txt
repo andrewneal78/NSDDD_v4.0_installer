@@ -1,13 +1,20 @@
 # Tested core versions. Python 3.11/3.12 recommended. Linux installer selects CPU PyTorch.
 # Intel Macs: PyTorch 2.9 has no Intel-Mac build, so they get PyTorch 2.2.2 with numpy 1.26 and scipy 1.13 (tested 2026-10-08:
 # identical result set and clusters to Apple silicon for the same search, scores within 0.002).
-torch==2.9.1; sys_platform != "darwin" or platform_machine != "x86_64"
+torch==2.15.0; sys_platform != "darwin" or platform_machine != "x86_64"
 torch==2.2.2; sys_platform == "darwin" and platform_machine == "x86_64"
-transformers==4.53.2
-sentence-transformers==4.1.0
-huggingface_hub==0.36.2
-tokenizers==0.21.4
-safetensors==0.5.3
+# Model stack: Intel Macs stay on the versions that work with PyTorch 2.2.2 (transformers 5 needs a newer PyTorch).
+# Checked 2026-12-06: query vectors from the new stack match the old (cosine 0.9998, the bfloat16 rounding already accepted).
+transformers==5.26.0; sys_platform != "darwin" or platform_machine != "x86_64"
+sentence-transformers==5.7.0; sys_platform != "darwin" or platform_machine != "x86_64"
+huggingface_hub==2.6.0; sys_platform != "darwin" or platform_machine != "x86_64"
+tokenizers==0.23.3; sys_platform != "darwin" or platform_machine != "x86_64"
+safetensors==0.8.0; sys_platform != "darwin" or platform_machine != "x86_64"
+transformers==4.53.2; sys_platform == "darwin" and platform_machine == "x86_64"
+sentence-transformers==4.1.0; sys_platform == "darwin" and platform_machine == "x86_64"
+huggingface_hub==0.36.2; sys_platform == "darwin" and platform_machine == "x86_64"
+tokenizers==0.21.4; sys_platform == "darwin" and platform_machine == "x86_64"
+safetensors==0.5.3; sys_platform == "darwin" and platform_machine == "x86_64"
 numpy==2.0.2; sys_platform != "darwin" or platform_machine != "x86_64"
 numpy==1.26.4; sys_platform == "darwin" and platform_machine == "x86_64"
 rapidfuzz==3.14.6
@@ -20,10 +27,10 @@ matplotlib==3.10.8
 seaborn==0.13.2
 ipywidgets==8.1.5
 ipykernel==6.29.5
-jupyter_core==5.7.2
-jupyter_server==2.16.0
-nbconvert==7.16.6
-voila==0.5.11
+jupyter_core==5.9.1
+jupyter_server==2.21.1
+nbconvert==7.17.2
+voila==0.5.13
 tqdm==4.67.1
-requests==2.32.4
+requests==2.34.2
 psutil==7.2.1

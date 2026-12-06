@@ -1,0 +1,366 @@
+{
+ "files": {
+  ".github/workflows/tests.yml": {
+   "sha256": "fd790bc60d30ca1c82cdfa26c9a44ce7ab5d04d0e147c799637b1fd65a12be1c",
+   "size": 2483
+  },
+  ".gitignore": {
+   "sha256": "4e9fbc4e6d24867c5156d16562c10eee6a1b9b74f8cd03a6f949a27304cc452f",
+   "size": 3080
+  },
+  "CHANGELOG.json": {
+   "sha256": "8968980eb5275c8b09950402f6efff750b0ce2b11e7929d04906d0aa8e883778",
+   "size": 22165
+  },
+  "FOR_IT_DEPARTMENTS.md": {
+   "sha256": "10f65c5da6c71f5837446be465f511b3ea7b994151502378445af40980103bd1",
+   "size": 8248
+  },
+  "Install NSDDD.command": {
+   "sha256": "93a63758814fe52151018845a48a36f74269fd6b7fbf8eb284a44e63efdffeb0",
+   "size": 5088
+  },
+  "LICENSE": {
+   "sha256": "9d2add07b60d16901471e2421cfa3b89d637910ce9a0fc2c490454b0cf3ea99e",
+   "size": 1336
+  },
+  "Launch.bat": {
+   "sha256": "a594b63b0a12ad158f07a72edb80739b43e07c72b426fe0279749cb93dc6bea8",
+   "size": 1870
+  },
+  "Launch.command": {
+   "sha256": "f14d433f6b7641e99592d2b857426a9c76aa93049b5c37795ff5ec0299d785cb",
+   "size": 913
+  },
+  "Launch.vbs": {
+   "sha256": "5941fc8dd95b8e4707174877c232b08d4d10c9b27ef6d062e999eb1b85d69d14",
+   "size": 2844
+  },
+  "NSDDD_Topic_Search_guide_v4.0.pdf": {
+   "sha256": "86b06e5595b77c25904f1418978ecf8a30081cb4471906745159ebc5257d925f",
+   "size": 2122571
+  },
+  "README.md": {
+   "sha256": "d6fdd7a539fbd186e3d6f0b982de58d3cae5528f0aaea6046e1d2499c4bbfaf1",
+   "size": 27115
+  },
+  "SECURITY.md": {
+   "sha256": "b182cf1ac3fd6f78564b236a3aeff7c25627d8ed0a69f9545029a3418d57998f",
+   "size": 3799
+  },
+  "Update NSDDD.command": {
+   "sha256": "f9317f669c639a1bdca1d1f1b822ba427f45a881a0ffdde5e9de19f3c11c4e3f",
+   "size": 399
+  },
+  "VERSION": {
+   "sha256": "a413ccf509c110d0ebcfed22ae4e2abcf18457a2db83c1ea9d9458ab8b7af9b0",
+   "size": 13
+  },
+  "_library/__init__.py": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "_library/boolean_executor.py": {
+   "sha256": "f1dc68fccf2581b7298dca5ba11050b38235f077ecb8b024bf5d7f492d64eea0",
+   "size": 6339
+  },
+  "_library/boolean_parser.py": {
+   "sha256": "45b056e7dd110f75439035f03a83a2b1260fcea0da0e624fc1bbde3964adb99f",
+   "size": 7454
+  },
+  "_library/cluster_labeller.py": {
+   "sha256": "9d86958b80babcf05a7671cc42cec71f9b689365ef3d7e122926d69d881e5acb",
+   "size": 21734
+  },
+  "_library/countries.py": {
+   "sha256": "71334f0c84ba1efed63af627bc0b7fa522f616a359f09c488745afa169e957d0",
+   "size": 2806
+  },
+  "_library/country_context.py": {
+   "sha256": "15d9a1807c3c3e1493f2df105fef42d1dbf3ccfdb82e2b6cb42766dfc92bddef",
+   "size": 7703
+  },
+  "_library/feedback.py": {
+   "sha256": "c4d3fc013e95067ef8d0f531defdfc5e3aeaf20fe5272bd2aaacfcf006587e5b",
+   "size": 1656
+  },
+  "_library/installation.py": {
+   "sha256": "3e4580208dc54d0c4f36c3906ae28a341b41e0b2857874c873f00f111d409fca",
+   "size": 5679
+  },
+  "_library/keyword_matching.py": {
+   "sha256": "80029c7bb246e1b4990c8585d504636e780dc1800e603f7afd91dac0aab69d54",
+   "size": 4883
+  },
+  "_library/membership.py": {
+   "sha256": "442f18f0bd9ef61356f63ea2387257c9baf33ce713923ba3b6f00ed7f7cc6631",
+   "size": 6486
+  },
+  "_library/runtime.py": {
+   "sha256": "8ad2f86ce8d33d466b8b27ffde69384369bd6db7c159ede54e8c2c306be85f46",
+   "size": 796
+  },
+  "_library/segment_store.py": {
+   "sha256": "2da6a6999201dcb4ef4b621928daa58794e50d2f7e0c515bc6184288fa87c010",
+   "size": 4090
+  },
+  "_library/viewers.py": {
+   "sha256": "add5cde4952dc1fe315760bdf6071ed5415da2cf5be3340f7457b03308b9a982",
+   "size": 3916
+  },
+  "_library/xlsx_writer.py": {
+   "sha256": "6f46164c253c944ea932a73485b337f7b35db90f828b7b130c8474967564d4de",
+   "size": 8792
+  },
+  "api_server_local/README.md": {
+   "sha256": "0a9eb054302c8ac5919ff44c8f314bb33c25feb9f62e072976f3f2d6aa7ac748",
+   "size": 3501
+  },
+  "api_server_local/__init__.py": {
+   "sha256": "c06a98e18e4a4bf75aafc9ca84cbae04df6d26a87c840de493898e9cddc20051",
+   "size": 82
+  },
+  "api_server_local/app.py": {
+   "sha256": "79401b7d142dd46449d49fab7d19616ec950acff2354ebb64b5d4d7422b76402",
+   "size": 11434
+  },
+  "api_server_local/requirements.txt": {
+   "sha256": "cca4ab056202cd1bb660e670c8f1cfc9ee5441847ed2703e7d23c31dd670af74",
+   "size": 318
+  },
+  "config.py": {
+   "sha256": "28c9ef0aca414d31828efb6966039f9299240926cccff96702079ced5329da8e",
+   "size": 6238
+  },
+  "constraints-intel-mac.txt": {
+   "sha256": "fe54a2b65987445d0714aebb409921946e9e8d11187044d329f4a3d80e2c64ca",
+   "size": 2483
+  },
+  "constraints.txt": {
+   "sha256": "d1585de6636d4130a7a0006409ecb05ebcf56059ca7ed087d27483a5567b9f24",
+   "size": 3220
+  },
+  "data_update.py": {
+   "sha256": "f40f1e9f5afc0e6909a58458f807a599d8e9a5085ab4ca6a52251927894bd996",
+   "size": 15617
+  },
+  "document_metadata_4.0.csv": {
+   "sha256": "7630c64396954e3ba3744862a53aa8635eca8e8a2460e2eef5c29dfc60fa70b6",
+   "size": 285531
+  },
+  "document_metadata_search.ipynb": {
+   "sha256": "91490f5648862c3aae931e904926ef57a6b9ebc82cbc1da0e61b39f476a96948",
+   "size": 1389
+  },
+  "document_metadata_search_voila.ipynb": {
+   "sha256": "4c4ac25d39bf8b241ee9d1d9ff32ed947729b943d508488c567543a41fde07ef",
+   "size": 251415
+  },
+  "index.html": {
+   "sha256": "6ffc2b5e620e76b89ad8fc4ef281eafb82790a24dd35107c384616456b615007",
+   "size": 387
+  },
+  "install.py": {
+   "sha256": "b7b40eaa1c64af321d0343ebb3fbc9e3620be59874f4fbb26d8a8fb882674477",
+   "size": 33030
+  },
+  "launch.py": {
+   "sha256": "dc7d3c6a180727c337e1dc67e520b482e30377e9514589201e60f2e40fa1f22b",
+   "size": 38951
+  },
+  "legacy/VERIFY_v3_installer_notebook.ipynb": {
+   "sha256": "3a14328a77cdab4307fd026935bef1f096af93701e1d7d1fba900ffcd23c471d",
+   "size": 129220
+  },
+  "mcp_server_local/README.md": {
+   "sha256": "e8ecbeacc47bcb6d62d46d31f7e35e38a6f5d6048a655da102054f430735db46",
+   "size": 5261
+  },
+  "mcp_server_local/__init__.py": {
+   "sha256": "ee828aef99c275c63e3672d54c5773f96f961097103eb126c3326faa119a7ee4",
+   "size": 78
+  },
+  "mcp_server_local/engine.py": {
+   "sha256": "b9404a47e5396e4ae50e446c4c9285ea51d27ba0c360083af3873d25e0df42df",
+   "size": 25899
+  },
+  "mcp_server_local/guidance.py": {
+   "sha256": "fd6741b0e86258cb4e4ccfb0afa302a6eefdae52fd3c8b9fe33f6f5d7d678119",
+   "size": 7065
+  },
+  "mcp_server_local/server.py": {
+   "sha256": "961460ca807ffbb9b1455bb006f61f3e60f97679321ad4c47796eb8527d3c25d",
+   "size": 18002
+  },
+  "nsddd_backup_key.pub": {
+   "sha256": "4348071d566c01ee923a4cd185383338e384d72e3dcdde66990e6984ac7e2171",
+   "size": 113
+  },
+  "nsddd_release_key.pub": {
+   "sha256": "0746936831c7c45d7f814e1698f294697913c16ef13e152ab8200b239deed8f3",
+   "size": 113
+  },
+  "publish_data_release.py": {
+   "sha256": "822398ce36bcbde4848813bcc7148438fe6ab718b733b172021b239ed0349eb2",
+   "size": 6935
+  },
+  "publish_public.sh": {
+   "sha256": "6856be2338528ead9bcb4ffdc65b65901d1e189c4c3ca8d5fcf7c5f8e26527e7",
+   "size": 2643
+  },
+  "release_signing.py": {
+   "sha256": "ed2e36f2c5099c8654f8f2d7231c48d74becbcc31f7a5b9d7815b22c1375cd71",
+   "size": 16704
+  },
+  "requirements-api.txt": {
+   "sha256": "ed58f33ba0120a0986bdabd19a6be0c75ece9f7187abae199fadc122177a4879",
+   "size": 35
+  },
+  "requirements-dev.txt": {
+   "sha256": "ccf5017146a16b1c44351d949a53794e6d09b3dfbdbd4cf1cafa54af5986c92b",
+   "size": 390
+  },
+  "requirements-headings.txt": {
+   "sha256": "8cb04c31c192920d8018c570e474c48feadc4ffb1876c0a20f2cc66b893e870a",
+   "size": 25
+  },
+  "requirements-mcp.txt": {
+   "sha256": "2125a4b13495f2bfcb1fbc0391262e31f6ff628c1ade72eb3f81942eba640f22",
+   "size": 15
+  },
+  "requirements.txt": {
+   "sha256": "20ce055eb9f574cbdd9b9361fa71eeb6293a7e5e714d48291599bcef72238763",
+   "size": 2055
+  },
+  "sbom/nsddd-constraints-intel-mac.cdx.json": {
+   "sha256": "4cf0a225ea0a2a6ac3280a20a94513d14dc54d1317fe683ccea3d09f30a5e01a",
+   "size": 60202
+  },
+  "sbom/nsddd-constraints.cdx.json": {
+   "sha256": "e2ff0c5f636240e9bc84733b830f1b443a41427545eeb07a6969aa1735db2377",
+   "size": 78588
+  },
+  "start_here.html": {
+   "sha256": "edbe5a093c3486d9a3e7cbb251d8884c811ede71f06e3847be8e2937cbf195e8",
+   "size": 12644
+  },
+  "tests/mcp_lazy_smoke.py": {
+   "sha256": "917071ab3286597ceca6039c8ee426cb72708b6f8e77c103047c89ca6916b57e",
+   "size": 2918
+  },
+  "tests/test_audit_2026_11.py": {
+   "sha256": "a95551525d283a42bc90574d361797f446bf7a62ef8194fae514f1a2cd073a99",
+   "size": 8128
+  },
+  "tests/test_audit_fixes.py": {
+   "sha256": "e8d745c2d37ad3955a187f18530f3489c420284f2897722a865f7dedce4166b8",
+   "size": 13058
+  },
+  "tests/test_boolean_mcp.py": {
+   "sha256": "6e6e9eddbc4dec4f28fb05f22d2ab7d8e751cdde5a01b85dc72bb5ca0ca328ff",
+   "size": 2493
+  },
+  "tests/test_country_context.py": {
+   "sha256": "761f0a57c0b267b1bc14ea421c3df538f3ddd4f3f0a153cbde08810c0a08eb0a",
+   "size": 5636
+  },
+  "tests/test_data_update.py": {
+   "sha256": "e5a2b33337bfae69e40b8c6226c342a52d0b20a9505e46bd5bc807a8658a873e",
+   "size": 13152
+  },
+  "tests/test_feedback_link.py": {
+   "sha256": "9fa30da2844416a20f368e12aefd29de6cd90f3226065b0f71d2620dfa72f4de",
+   "size": 1153
+  },
+  "tests/test_g77_columns.py": {
+   "sha256": "7b132eaba23fda7d8439d4c128c9d2df50c4cffddcf1e3d6275822525e178b9d",
+   "size": 1816
+  },
+  "tests/test_index_reload.py": {
+   "sha256": "fe588941e7fe4f95900cfe85d3556f43b4aebd044bd39678828cf5b6f2ad76f1",
+   "size": 1783
+  },
+  "tests/test_inside_words.py": {
+   "sha256": "f71b9c20eb39f6c7dbf104223d68b709dbee5ca1f0b43894865d456cbcfe74c0",
+   "size": 2192
+  },
+  "tests/test_installation.py": {
+   "sha256": "f50f05559938b4225e6f5ffbee0c102bd5ac850084833b7bd379de3e69bd0fa1",
+   "size": 10415
+  },
+  "tests/test_keyword_matching.py": {
+   "sha256": "103c65c761a47d5fe38e96ea1905eb4ba69d24478be1294981cd72b4e51b0940",
+   "size": 6973
+  },
+  "tests/test_launch_data_hold.py": {
+   "sha256": "56f182c3442eff440fb743891025570f285b059341b4d2748864360759dc9c0c",
+   "size": 2342
+  },
+  "tests/test_metadata_csv.py": {
+   "sha256": "fc9104814b6797a1989291b675cf5081c272b09567dac30de5856f74346015e4",
+   "size": 4187
+  },
+  "tests/test_release_guard.py": {
+   "sha256": "facd192b1cc3b87500730427616351e3f0e277a240063be70d46c8e2ff065101",
+   "size": 1643
+  },
+  "tests/test_release_signing.py": {
+   "sha256": "b6dd6c0b2cae05b031b3445a7ba32416d1aa87911bced68df5f9177980f2ffe5",
+   "size": 16733
+  },
+  "tests/test_usage_ping.py": {
+   "sha256": "59df060f30b5f80516462b3d6c7435a8457c208ed85a15fec2a1a2b05815c71e",
+   "size": 2214
+  },
+  "tests/test_windows_test_fixes.py": {
+   "sha256": "7db6f5d1b340fb03a7c83514d65c9e18fe4b80e29ea36e2db82ee9517f370518",
+   "size": 9874
+  },
+  "usage_ping.py": {
+   "sha256": "6cb82e3bc4add3b1a35632b367335b2d93688cddea8ab5ecb8af9229581177e3",
+   "size": 2157
+  },
+  "utils/__init__.py": {
+   "sha256": "754df9f0002cf66cbb7b76bd374ef10183762aa1a0bc76e172de0f4af623184b",
+   "size": 251
+  },
+  "utils/datashare.py": {
+   "sha256": "9451ab33a89282eaa71c02934ae6900aafd1f894aebc49d33e44aae3d8f2f4d3",
+   "size": 8734
+  },
+  "utils/download.py": {
+   "sha256": "a5895cbc06de5754bc240a0fe7c4c794963ccdcf3812a03914686aa8bf229dc8",
+   "size": 19260
+  },
+  "utils/extract.py": {
+   "sha256": "0c8b0e43b8c6f089fdea2ca8a25c3d120d745b9620f69c89026bbbf4cd0082be",
+   "size": 5274
+  },
+  "utils/g77_columns.py": {
+   "sha256": "f01693b74d1a9c824f028584ba827e23e3a8113f31022ba3b003be1018816edb",
+   "size": 4009
+  },
+  "utils/release_source.py": {
+   "sha256": "aba313f6680c9153f52128d6d3d0b11d75be5c577a439bf6a58c851de5ea3f5a",
+   "size": 2289
+  },
+  "utils/setup.py": {
+   "sha256": "e09cccec7c3ab0134c3daf99446fccf436447b08bca0c5fbcf63d6d23c770d60",
+   "size": 7538
+  },
+  "utils/verify.py": {
+   "sha256": "8171fd52482ea70f54d4258bebdddd3acca0f68c2f9a74f5aed69203de8bcc70",
+   "size": 5337
+  },
+  "verify_install.py": {
+   "sha256": "7ff61045b245169c830fb5e96b283e81e0ccd976f7b3163938aceba7aed3795d",
+   "size": 3673
+  },
+  "wheels/llama_cpp_python-0.3.36-py3-none-macosx_12_0_arm64.whl": {
+   "sha256": "8bdd65b018a95ea49ae822af94fbd551d55376efdd2a67de710e57b435c65127",
+   "size": 24489652
+  }
+ },
+ "product": "NSDDD_v4.0_installer",
+ "version": "2026.12.06.1"
+}

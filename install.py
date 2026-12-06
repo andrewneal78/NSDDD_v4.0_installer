@@ -74,7 +74,9 @@ def _install_ai_headings(venv_py) -> None:
         print(f'  – AI cluster headings: no prebuilt runtime for {system} {machine}; clusters will stay numbered (no AI headings)')
         return
     print('  Installing the AI-headings runtime (optional)...')
-    result = subprocess.run([str(venv_py), '-m', 'pip', 'install', '--only-binary=:all:', *args, pinned],
+    # Under the release constraints, so its dependencies (diskcache, jinja2, numpy...) stay at the tested versions.
+    result = subprocess.run([str(venv_py), '-m', 'pip', 'install', '--only-binary=:all:', *args, pinned,
+                             '-c', str(REPO_ROOT / _constraints_name())],
                             capture_output=True, text=True)
     ok = result.returncode == 0 and subprocess.run(
         [str(venv_py), '-c', 'import llama_cpp'], capture_output=True).returncode == 0
@@ -353,7 +355,9 @@ def _install_dependencies() -> Path:
 
     if platform.system() == 'Linux':
         # CPU-only PyTorch; --no-deps so that its dependencies come from the pinned install below, under the constraints
-        result = subprocess.run([str(venv_py), '-m', 'pip', 'install', '--no-deps', 'torch==2.9.1',
+        torch_pin = next((ln.split(';')[0].strip() for ln in req_file.read_text(encoding='utf-8').splitlines()
+                          if ln.startswith('torch==') and 'platform_machine != "x86_64"' in ln), 'torch==2.15.0')
+        result = subprocess.run([str(venv_py), '-m', 'pip', 'install', '--no-deps', torch_pin,
                                  '--index-url', 'https://download.pytorch.org/whl/cpu'])
         if result.returncode:
             sys.exit('CPU PyTorch installation failed')

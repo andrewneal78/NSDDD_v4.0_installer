@@ -51,6 +51,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 <tr><td>Computer</td><td>Windows 10 or 11 (64-bit), or a Mac (Apple silicon or Intel) with macOS 12 or later</td><td>Any recent laptop</td></tr>
 <tr><td>Internet</td><td colspan="2">Windows: to download the package (about 0.45 GB), during set-up (about 2.5 GB more) and for updates. Mac: during the install (about 2.5 GB).</td></tr>
 </table>
+<p><strong>On a university or work computer?</strong> NSDDD needs no administrator rights and installs into one folder. If your IT department has to approve it, send them <a href="https://github.com/andrewneal78/NSDDD_v4.0_installer/blob/main/FOR_IT_DEPARTMENTS.md">Information for IT departments</a> (what it installs, the web addresses it uses, how updates are signed, and settings for managed computers).</p>
 </div>
 
 <h2>2. Download and install (once)</h2>
@@ -59,6 +60,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 <strong>Windows</strong>
 <ol>
 <li>Download <a href="https://github.com/andrewneal78/NSDDD_v4.0_installer/releases/download/v4.0-pre-2026.10.09.1/NSDDD_4.0_Windows.zip"><code>NSDDD_4.0_Windows.zip</code></a> (about 0.45 GB), for example into your Downloads folder. (It is the one file on the <a href="https://github.com/andrewneal78/NSDDD_v4.0_installer/releases/tag/v4.0-pre-2026.10.09.1">Windows release page</a>; the other release on GitHub holds data files that Setup fetches by itself.)</li>
+<li>Optional check that the download is genuine: its SHA-256 is <code style="word-break:break-all">e18f5435542bc20aa100394f8b30b3b34370fbd13c7c605bd73c5a1e42ea0d92</code> (in PowerShell: <code>Get-FileHash NSDDD_4.0_Windows.zip</code>).</li>
 <li>Unzip <code>NSDDD_4.0_Windows.zip</code> into a <em>short</em> folder on your main drive, for example <code>C:\NSDDD</code>. Avoid OneDrive, Desktop and long folder names.</li>
 <li>Double-click <code>Setup.bat</code>. If Windows says &lsquo;Windows protected your PC&rsquo;, click <em>More info</em>, then <em>Run anyway</em>.</li>
 <li>If it asks permission to install the Microsoft Visual C++ runtime, say yes. If your computer does not allow it, ask IT support to run <code>runtime\vc_redist.x64.exe</code>.</li>
@@ -118,7 +120,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 
 <h2>7. Updates</h2>
 <p><strong>New documents arrive the same way.</strong> When more documents are added to the pre-release, NSDDD downloads only the data files that changed (not the whole 2.5 GB again) and tells you when it has.</p>
-<p>NSDDD is a pre-release and is improved as bugs are found. Each time you start it while you are online, it checks for a new version and installs it, then tells you in the black window and in a green box on the search page. If you are offline it simply starts the version you have. To check without starting a search, double-click <code>Update NSDDD.bat</code> (Windows) or <code>Update NSDDD.command</code> (Mac). Only the program files are replaced; your exports are not touched.</p>
+<p>NSDDD is a pre-release and is improved as bugs are found. Each time you start it while you are online, it checks for a new version and installs it, then tells you in the black window and in a green box on the search page. If you are offline it simply starts the version you have. Every update is signed by the NSDDD editor and checked before it is installed; a download that does not match is never installed. If the window lists what is new and asks <em>Install version … now?</em>, press Enter (or wait a minute) to install it, or type <code>n</code> and Enter to wait until next time. To check without starting a search, double-click <code>Update NSDDD.bat</code> (Windows) or <code>Update NSDDD.command</code> (Mac). Only the program files are replaced; your exports are not touched.</p>
 
 <h2>8. If something goes wrong</h2>
 <div class="card">

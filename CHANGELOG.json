@@ -1,5 +1,17 @@
 [
   {
+    "version": "2026.12.06.1",
+    "date": "2026-12-06",
+    "changes": [
+      "Security: every program update is now signed by the NSDDD editor and checked before it is installed. NSDDD downloads the fixed, tagged release and installs it only when its signature and every file match; otherwise it changes nothing and starts the version you have. Data updates are signed and checked in the same way.",
+      "Security fixes in the Python packages NSDDD uses (the local web server Jupyter Server and Tornado, nbconvert, Pillow, requests, PyTorch, transformers and others). At the next start NSDDD installs them once, in the launcher window; this can take several minutes. If it cannot, NSDDD starts as before and tries again the next day. Intel Macs receive the web server fixes; PyTorch has no newer version for them.",
+      "When NSDDD starts in a terminal window, it now shows what an update changes and asks before installing it. If you do not answer within a minute, it installs the update as before.",
+      "Updates now remove program files that a release no longer contains (only files you have not changed).",
+      "Windows installs made with install.py: a new Launch.bat starts NSDDD without VBScript, which Windows is removing and many organisations block. Launch.vbs still works. (The Windows package already starts with Start NSDDD.bat.)",
+      "New: Information for IT departments (FOR_IT_DEPARTMENTS.md: what NSDDD installs, the web addresses it uses, how updates are signed, settings for managed computers), a security policy (SECURITY.md) and lists of every package version (sbom/). On computers that several people use, NSDDD_VOILA_TOKEN=1 gives each session a private link."
+    ]
+  },
+  {
     "version": "2026.11.27.1",
     "date": "2026-11-27",
     "changes": [

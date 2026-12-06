@@ -19,7 +19,23 @@ for d in "${PRIVATE_DIRS[@]}"; do
     git reset -q --hard; git checkout -q main; echo "Refusing to publish: $d is still in the public tree."; exit 1
   fi
 done
-git commit -q -m "${1:-NSDDD 4.0 pre-release $(cat VERSION)}" || echo "Nothing new to publish."
-git push public public:main
+# Signed manifest (release_signing.py): every published file's SHA-256, signed with the editor's key in ~/.config/nsddd/.
+# Launchers install an update only when this verifies, so the release must never go out unsigned.
+VERSION_NOW="$(cat VERSION)"
+if ! python3 release_signing.py sign-index; then
+  git reset -q --hard; git checkout -q main; echo "Refusing to publish: the release could not be signed."; exit 1
+fi
+git add RELEASE_MANIFEST.json RELEASE_MANIFEST.json.minisig
+git commit -q -m "${1:-NSDDD 4.0 pre-release $VERSION_NOW}" || echo "Nothing new to publish."
+# Check the commit exactly as a launcher will receive it (git archive = GitHub's release zip) before anything is pushed.
+CHECK_DIR="$(mktemp -d)"
+git archive --format=tar --prefix=release/ refs/heads/public | tar -x -C "$CHECK_DIR"
+if ! python3 release_signing.py verify-tree "$CHECK_DIR/release" "$VERSION_NOW"; then
+  rm -rf "$CHECK_DIR"; git checkout -q main; echo "Refusing to push: the signed release does not verify (left unpushed on the public branch)."; exit 1
+fi
+rm -rf "$CHECK_DIR"
+# Tag the release: launchers download the tag (fixed once published) rather than the moving branch.
+git tag -f "v$VERSION_NOW" refs/heads/public >/dev/null
+git push public public:main "refs/tags/v$VERSION_NOW"
 git checkout -q main
-echo "Published version $(cat VERSION)."
+echo "Published version $VERSION_NOW (signed, tagged v$VERSION_NOW)."

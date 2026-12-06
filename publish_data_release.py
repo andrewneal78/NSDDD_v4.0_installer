@@ -81,6 +81,7 @@ def main():
     ap.add_argument('--notes', default='')
     ap.add_argument('--xhr', help='viewer-pages folder: builds viewer_pages.zip in --dir')
     ap.add_argument('--upload', action='store_true')
+    ap.add_argument('--key', default='release', help='signing key name in ~/.config/nsddd/ (see release_signing.py)')
     a = ap.parse_args()
     folder = Path(a.dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -111,8 +112,18 @@ def main():
     manifest = {'data_version': a.version, 'notes': a.notes, 'files': files}
     mpath = folder / du.MANIFEST
     mpath.write_text(json.dumps(manifest, indent=2), encoding='utf-8')
-    print('Changed:', ', '.join(changed), '\nManifest:', mpath)
-    cmd = ['gh', 'release', 'upload', du.TAG, *[str(folder / n) for n in changed], str(mpath), '--clobber', '--repo', f'{du.OWNER}/{du.REPO}']
+    # Installed copies (data_update.fetch_manifest) take no data update whose manifest signature does not verify.
+    import release_signing as rs
+    seed, key_id, _ = rs.load_key(a.key)
+    data = mpath.read_bytes()
+    sig = rs.sign_minisign(seed, key_id, data, f'NSDDD data version {a.version}')
+    if rs.verify_minisign(data, sig) is None:
+        sys.exit(f'The signature made with key {a.key!r} does not verify against release_signing.TRUSTED_KEYS.')
+    spath = folder / (du.MANIFEST + du.SIG_SUFFIX)
+    spath.write_text(sig, encoding='utf-8')
+    print('Changed:', ', '.join(changed), '\nManifest:', mpath, '(signed)')
+    # data_version.json and its signature go last, so no installed copy sees the new manifest before the zips it lists
+    cmd = ['gh', 'release', 'upload', du.TAG, *[str(folder / n) for n in changed], str(spath), str(mpath), '--clobber', '--repo', f'{du.OWNER}/{du.REPO}']
     if not a.upload:
         print('Not uploaded. To publish, run:\n  ' + ' '.join(cmd))
         return

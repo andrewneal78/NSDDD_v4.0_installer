@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen as _urlopen
 OWNER, REPO, TAG = 'andrewneal78', 'NSDDD_v4.0_installer', 'data-4.0-pre'
 BASE_URL = os.environ.get('NSDDD_DATA_BASE_URL') or f'https://github.com/{OWNER}/{REPO}/releases/download/{TAG}/'
 MANIFEST, STATE = 'data_version.json', 'DATA_STATE.json'
+SIG_SUFFIX = '.minisig'      # data_version.json.minisig: the editor's signature over data_version.json (release_signing.py)
 HEADERS = {'User-Agent': 'NSDDD-4.0-DataUpdate'}
 NETWORK_ERRORS = (HTTPError, URLError, TimeoutError, ConnectionError, http.client.HTTPException, ssl.SSLError, OSError)
 
@@ -87,14 +88,41 @@ def write_state(data_dir, version, files, notes=''):
     tmp.replace(Path(data_dir) / STATE)
 
 
+LAST_MANIFEST_PROBLEM = ''
+
+
 def fetch_manifest(timeout=15):
-    """The data release's current data_version.json, or None when it cannot be read."""
+    """The data release's current data_version.json, or None when it cannot be read or its signature does not verify.
+
+    The manifest lists the SHA-256 of every data zip, so its signature (data_version.json.minisig, made with the editor's
+    release key) covers the data itself: nothing is downloaded on the word of an unsigned manifest. When the result is
+    None, LAST_MANIFEST_PROBLEM says why (empty when the release simply could not be reached)."""
+    global LAST_MANIFEST_PROBLEM
+    LAST_MANIFEST_PROBLEM = ''
     try:
         with urlopen(Request(BASE_URL + MANIFEST, headers=HEADERS), timeout) as r:
-            m = json.loads(r.read().decode('utf-8'))
-        return m if m.get('data_version') and isinstance(m.get('files'), dict) else None
+            raw = r.read()
+        with urlopen(Request(BASE_URL + MANIFEST + SIG_SUFFIX, headers=HEADERS), timeout) as r:
+            sig = r.read().decode('utf-8', errors='replace')
+    except HTTPError as e:
+        if e.code == 404:
+            LAST_MANIFEST_PROBLEM = 'the data release has no signature file'
+        return None
     except Exception:
         return None
+    try:
+        import release_signing
+        comment = release_signing.verify_minisign(raw, sig)
+        m = json.loads(raw.decode('utf-8'))
+    except Exception:
+        comment, m = None, {}
+    if comment is None:
+        LAST_MANIFEST_PROBLEM = 'the data release signature does not verify'
+        return None
+    if not (m.get('data_version') and isinstance(m.get('files'), dict)) or not comment.endswith(f"version {m['data_version']}"):
+        LAST_MANIFEST_PROBLEM = 'the signed data manifest is not the version it claims'
+        return None
+    return m
 
 
 def pending(app_dir, manifest):

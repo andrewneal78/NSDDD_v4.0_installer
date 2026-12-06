@@ -108,17 +108,17 @@ The installer will walk you through:
 | Platform | How |
 |---|---|
 | **Mac** | Double-click `Launch.command` in the installer folder |
-| **Windows** | Double-click `Launch.vbs` in the installer folder |
+| **Windows** | Double-click `Launch.bat` in the installer folder (a window shows progress and stays open while NSDDD runs; close it to stop). `Launch.vbs` still works for existing shortcuts |
 | **Terminal (Mac / Linux)** | `python3 launch.py` |
 | **Terminal (Windows)** | `python launch.py` |
 
 Your browser opens at `http://localhost:8867`. The search interface loads automatically.
 
-If `Launch.command` (Mac) or `Launch.vbs` (Windows) do not work, open a terminal in the installer folder and run `python3 launch.py` (Mac) or `python launch.py` (Windows) instead.
+If `Launch.command` (Mac) or `Launch.bat` (Windows) do not work, open a terminal in the installer folder and run `python3 launch.py` (Mac) or `python launch.py` (Windows) instead.
 
 The same applies to `Install NSDDD.command`. If macOS says `"Launch.command" Not Opened` because Apple could not verify it, open **System Settings > Privacy & Security**, scroll to the security message about `Launch.command`, click **Open Anyway**, then run it again. If needed, you can also Control-click `Launch.command`, choose **Open**, then confirm.
 
-> On startup, the launcher checks for installer updates before opening the interface.
+> On startup, the launcher checks for installer updates before opening the interface. Every update is checked against the editor's signature before it is installed (see [Updates](#updates)).
 
 > The browser may briefly show "server not found" for a few seconds while Voilà starts.
 
@@ -139,17 +139,20 @@ is missing, the 'Add AI headings' button is switched off and clusters stay numbe
 
 **New documents and data** are delivered as a *data version* on the `data-4.0-pre` GitHub release. At start-up (and in `--update-only`) the launcher compares it with the installed data and downloads only the zips that changed, checks their SHA-256, and swaps them in only when all are complete; `NSDDD_AUTO_DATA_UPDATE=0` announces without installing, and `--no-data-update` skips the check for one run. The editor publishes a version with `python publish_data_release.py` (see its docstring); the code-side `document_metadata_4.0.csv` and `VERSION` are published in the usual way.
 
-While NSDDD 4.0 is a beta pre-release, bug fixes are published often. A download install (the Windows package, or a Mac install from the GitHub zip) **checks for a newer version every time you start it while online, installs it, and tells you** in the launcher window and in a green box on the search page. Offline, it starts the version you have.
+While NSDDD 4.0 is a beta pre-release, bug fixes are published often. A download install (the Windows package, or a Mac install from the GitHub zip) **checks for a newer version every time you start it while online, installs it, and tells you** in the launcher window and in a green box on the search page. When the launcher runs in a terminal window, it first shows what the update changes and asks; if you do not answer within a minute, it installs the update. Offline, it starts the version you have.
+
+**Every update is signed.** Each program release carries `RELEASE_MANIFEST.json` (the SHA-256 of every file) signed with the editor's release key, and is published as a fixed, tagged release (`v<version>`). The launcher installs an update only when the signature verifies and every downloaded file matches the manifest; otherwise it changes nothing and starts the version you have. Data updates work the same way: `data_version.json` lists the SHA-256 of each data zip and is signed (`data_version.json.minisig`). The public keys are in `release_signing.py` and in `nsddd_release_key.pub` / `nsddd_backup_key.pub`, so anyone can check a release with [minisign](https://jedisct1.github.io/minisign/): `minisign -Vm RELEASE_MANIFEST.json -p nsddd_release_key.pub`. See `SECURITY.md` and `FOR_IT_DEPARTMENTS.md`.
 
 ```bash
 python3 launch.py --update-only   # check and install without starting the search page (Update NSDDD.command on a Mac; Update NSDDD.bat in the Windows package)
 python3 launch.py --no-update     # skip the check for a new version and for new data, for one run
 ```
 
-- **Download/ZIP installs:** compares the local `VERSION` with the one on GitHub; if newer, downloads the latest files and overlays them while preserving local data folders (`NSDDD_v4.0_workspace`, `outputs`, `.venv`, `data`, etc.). Updates replace program files only; if a release ever needs new packages or data, its notes say so.
+- **Download/ZIP installs:** compares the local `VERSION` with the one on GitHub; if newer, downloads that tagged release, checks its signature, and overlays it while preserving local data folders (`NSDDD_v4.0_workspace`, `outputs`, `.venv`, `data`, etc.). Program files that a release no longer contains are removed, but only when they are unchanged since the previous signed release. When a release pins new versions of Python packages (for security fixes, for example), the next start installs them once with pip, in the launcher window; if that fails, NSDDD starts with the packages it has and tries again a day later.
 - **Git installs (cloned repo):** also update themselves at start-up (a fast-forward `git pull`), but only while no tracked file has local changes and your checkout is not ahead of origin. A checkout with edits only announces the update; run `python3 launch.py --update` to pull it yourself.
 - To keep a copy of the search data that you rebuilt yourself from being replaced by a data update, create an empty file called `no_data_update` next to `launch.py`: new data is then announced but never installed (run `python3 launch.py --update-only` to install it when you choose).
-- Set `NSDDD_AUTO_UPDATE=0` to stop all automatic installs (program and data), or `NSDDD_AUTO_UPDATE=1` to force them in a git checkout that has local changes.
+- Set `NSDDD_AUTO_UPDATE=0` to stop all automatic installs (program, packages and data), or `NSDDD_AUTO_UPDATE=1` to force them in a git checkout that has local changes. `NSDDD_UPDATE_ASK=0` installs updates without asking in a terminal.
+- **Shared computers:** the search page only listens on this computer (`127.0.0.1`), but anyone logged in to the same machine could open it. Set `NSDDD_VOILA_TOKEN=1` to give each run a private link with a random token (the browser opens with it). It is off by default so that bookmarks keep working.
 
 ## Anonymous start-up count
 

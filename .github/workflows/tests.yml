@@ -45,9 +45,28 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pip-audit
       - name: Known vulnerabilities in the pinned packages
-        # Several pins have advisories whose fixes need minor or major upgrades (see the audit); this job reports
-        # them on every push without blocking until those upgrades are tested. Remove continue-on-error then.
+        # Fails the build on any new advisory. Accepted (FOR_IT_DEPARTMENTS.md): diskcache PYSEC-2026-2447 has no fixed
+        # version and is used only by the optional AI-headings runtime.
+        run: pip-audit --disable-pip --no-deps -r constraints.txt --ignore-vuln PYSEC-2026-2447
+      - name: Intel-Mac pins (report only)
+        # PyTorch 2.2.2 is the last Intel-Mac build, so torch / transformers / sentence-transformers cannot move there.
         continue-on-error: true
+        run: pip-audit --disable-pip --no-deps -r constraints-intel-mac.txt
+
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install cyclonedx-bom
+      - name: Software bill of materials (CycloneDX) of the pinned packages
         run: |
-          pip-audit --disable-pip --no-deps -r constraints.txt
-          pip-audit --disable-pip --no-deps -r constraints-intel-mac.txt
+          mkdir -p sbom-out
+          cyclonedx-py requirements constraints.txt --of JSON -o sbom-out/nsddd-constraints.cdx.json --output-reproducible
+          cyclonedx-py requirements constraints-intel-mac.txt --of JSON -o sbom-out/nsddd-constraints-intel-mac.cdx.json --output-reproducible
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom-out/

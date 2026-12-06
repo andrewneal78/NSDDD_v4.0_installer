@@ -6,6 +6,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data_update as du
+import release_signing as rs
+
+_TEST_SEED = bytes(range(32))           # a test key only: put in TRUSTED_KEYS for these tests, never used for releases
+_TEST_ID = bytes.fromhex('0102030405060708')
 
 
 def make_zip(path, files):
@@ -36,6 +40,7 @@ def world(tmp_path, monkeypatch):
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(du, 'BASE_URL', f'http://127.0.0.1:{server.server_port}/')
+    monkeypatch.setattr(rs, 'TRUSTED_KEYS', {_TEST_ID.hex(): rs.ed25519_public_key(_TEST_SEED).hex()})
     yield app, data, web
     server.shutdown()
 
@@ -46,6 +51,8 @@ def publish(web, version, files, notes='new documents'):
         make_zip(web / name, content)
         manifest['files'][name] = {'sha256': sha(web / name), 'size': (web / name).stat().st_size}
     (web / du.MANIFEST).write_text(json.dumps(manifest))
+    sig = rs.sign_minisign(_TEST_SEED, _TEST_ID, (web / du.MANIFEST).read_bytes(), f'NSDDD data version {version}')
+    (web / (du.MANIFEST + du.SIG_SUFFIX)).write_text(sig)
     return manifest
 
 
@@ -83,6 +90,9 @@ def test_damaged_download_leaves_installed_data_unchanged(world):
     app, data, web = world
     manifest = publish(web, '2099.01.01.1', {'model_files.zip': {'segments.sqlite': 'new index'}})
     (web / du.MANIFEST).write_text(json.dumps(dict(manifest, files={'model_files.zip': dict(manifest['files']['model_files.zip'], sha256='0' * 64)})))
+    assert du.fetch_manifest() is None                     # a manifest changed after signing is refused outright
+    sig = rs.sign_minisign(_TEST_SEED, _TEST_ID, (web / du.MANIFEST).read_bytes(), 'NSDDD data version 2099.01.01.1')
+    (web / (du.MANIFEST + du.SIG_SUFFIX)).write_text(sig)  # signed, but the zip does not match: the download check catches it
     m = du.fetch_manifest()
     assert not du.apply(app, m, ['model_files.zip'], log=lambda *_: None)
     assert (data / 'model' / 'segments.sqlite').read_text() == 'old index'

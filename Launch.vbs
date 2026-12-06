@@ -1,4 +1,4 @@
-' NSDDD v4.0 — Windows launcher
+' NSDDD v4.0 — Windows launcher (kept for existing shortcuts; Launch.bat is the recommended launcher from December 2026)
 ' Double-click this file to start the search interface.
 ' Prefers the Python selected by the installer, then local .venv, then system launchers.
 
