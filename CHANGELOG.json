@@ -1,5 +1,15 @@
 [
   {
+    "version": "2026.12.18.1",
+    "date": "2026-12-18",
+    "changes": [
+      "The data now holds 849 documents from 126 countries: twelve documents are added (eight Republic of Korea defence white papers from 1988 to 1996, Malaysia 2021, Japan 2026, the Netherlands 2026 and Czechia 2026) and six armed-forces doctrines issued by military commands are removed. The search index has been rebuilt (about 1.76 million sentences) with many texts corrected against their PDFs. NSDDD downloads the new data at the next start.",
+      "Documents published in both an official English and an official national edition (30 documents) now show the English edition first and label the other side 'Official [language] edition', in the results, the side-by-side view and the AI assistant's answers. They were shown as translations before.",
+      "Keyword search: a footnote marker printed as a superscript number no longer hides the word it is attached to (a search for agents now finds 'agents³⁵').",
+      "The catalogue (document_metadata_4.0.csv) has a new column, 'Native edition note', and page counts for the new documents. The user guide PDF has the new figures, map and examples."
+    ]
+  },
+  {
     "version": "2026.12.06.1",
     "date": "2026-12-06",
     "changes": [

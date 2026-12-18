@@ -35,6 +35,9 @@ Counting and comparing
 - Each passage counts once: when the original-language text and its English translation both match, they are merged \
 into the English result (`pairs_merged` says how many). Original-language results that remain are passages whose \
 English did not match; they are genuine hits and count. Pass count_passages_once=false to count both sides.
+- Official pairs: a result with `edition` ('official English edition' / 'official {Language} edition') comes from a \
+document published officially in both languages. Neither side is a translation; the English is the edition of record \
+and the two are aligned by meaning, not sentence for sentence (`document_note` gives the catalogue note).
 - `result_limit` only limits what is returned inline; `num_results` is the full count.
 - Compare countries per segment of their documents, not by raw counts: long or numerous documents dominate.
 - A topic not being retrieved is not evidence that a country lacks it. Check which documents the country \

@@ -1,0 +1,8 @@
+# Keep these files byte for byte as stored, whatever line-ending setting a checkout uses
+# (GitHub's Windows test machine converts to CRLF otherwise).
+# The catalogue CSV: tests check that the writer reproduces the shipped file exactly.
+*.csv -text
+# Mac launchers: Launch.command depends on exact byte positions.
+*.command -text
+# Windows batch files are stored with CRLF line endings, which cmd.exe needs.
+*.bat -text

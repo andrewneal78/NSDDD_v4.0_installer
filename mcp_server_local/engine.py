@@ -223,6 +223,22 @@ def _multilingual_fields(ns: Dict[str, Any], segment_id: str,
         'segment_number': segment_number,
     }
 
+    # Official bilingual pair (the government's own English edition and its own edition in another language): both
+    # sides are official editions, the English is the edition of record, and the two are aligned by meaning. Say so,
+    # with the catalogue note, instead of leaving the caller to read the English as a translation.
+    prefix = str(segment_id).split('/')[0]
+    is_official = ns.get('_is_official_pair')
+    official = bool(is_official and is_official(prefix))
+
+    def _edition(code: str) -> str:
+        if code == 'en':
+            return 'official English edition'
+        return 'official ' + ns['_orig_lang_name'](prefix, code) + ' edition'
+
+    if official:
+        out['edition'] = _edition('en' if not is_original else lang)
+        out['document_note'] = ns['_official_pair_note'](prefix)
+
     # Aligned counterpart in the other language. _aligned_other returns
     # (text, label, lang, flag, other_ids); flag '' none, 'low' weak link,
     # 'doc' the whole document's alignment is unreliable. When flagged, the
@@ -241,6 +257,8 @@ def _multilingual_fields(ns: Dict[str, Any], segment_id: str,
                 'segment_ids': list(other_ids),
                 'segment_numbers': nums,
             }
+            if official:
+                out['counterpart']['edition'] = _edition('en' if is_original else other_lang)
         else:
             out['counterpart'] = None
         if flag:

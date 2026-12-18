@@ -19,7 +19,7 @@ df = pd.read_csv(ROOT / 'document_metadata_4.0.csv', dtype=str, keep_default_na=
 # Bosnia and Herzegovina left the G77 around 2019-20, so documents of 2005, 2006 and 2009 cannot be Former, No and Former.
 KNOWN_NON_MONOTONIC_G77 = {'Bosnia and Herzegovina'}
 # Document numbers whose page count is implausible for their word count (a pages column error, to be checked against the PDF).
-KNOWN_LENGTH_OUTLIERS = {'434', '642', '175'}
+KNOWN_LENGTH_OUTLIERS = {'434', '642'}   # 175 excluded from the catalogue (2026-12)
 # Rows whose URL cell is not a web address.
 KNOWN_NON_URL = {"Have downloaded PDF but can't find link"}
 

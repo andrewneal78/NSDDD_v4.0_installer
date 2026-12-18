@@ -97,7 +97,7 @@ def build_fts(path):
     con = sqlite3.connect(str(path))
     con.execute('DROP TABLE IF EXISTS seg_fts')
     con.execute("CREATE VIRTUAL TABLE seg_fts USING fts5(text, content='seg', content_rowid='rowid', "
-                "tokenize='unicode61 remove_diacritics 0')")
+                "tokenize=\"unicode61 remove_diacritics 0 separators '⁰¹²³⁴⁵⁶⁷⁸⁹'\")")
     con.execute('INSERT INTO seg_fts(rowid, text) SELECT rowid, text FROM seg')
     con.commit()
     con.close()
