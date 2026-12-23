@@ -13,8 +13,8 @@
    "size": 3080
   },
   "CHANGELOG.json": {
-   "sha256": "9d783361242344780a0dae5f90a7d380cccd7584bfbc94177e6da7253ee56023",
-   "size": 25638
+   "sha256": "e0bb899b974083a632ab199ac0174750fc37736ba241dcd2e0cfafc132854e0c",
+   "size": 25995
   },
   "FOR_IT_DEPARTMENTS.md": {
    "sha256": "cf8619f3ddda8550c057cf9276182db520fbace77a01ab7006d39ededd9f37d4",
@@ -57,7 +57,7 @@
    "size": 399
   },
   "VERSION": {
-   "sha256": "cb2dcda41ff537a13457456efa35af0f139da38769296cda88fa18832a76ce24",
+   "sha256": "dee177d5c61b74898779cf2628388493fcc3be1c6f7e8a5a9a9b04de38e87453",
    "size": 13
   },
   "_library/__init__.py": {
@@ -133,7 +133,7 @@
    "size": 318
   },
   "config.py": {
-   "sha256": "bef9d759dd1dbcf14a77c40d0aafdebdd3409bbb34ffb19200592589a58babfd",
+   "sha256": "096fdce36bf236be0b078dd6c36e43a4955ac0c1a50cee03b1de13d2256edd79",
    "size": 6238
   },
   "constraints-intel-mac.txt": {
@@ -149,7 +149,7 @@
    "size": 16687
   },
   "document_metadata_4.0.csv": {
-   "sha256": "60758111b2fdf7925013cded833a538a47c5860b51435c2ce4ef17c88c7f339b",
+   "sha256": "7c9df1623fa6505d27477fb5705d928f563d47d8160904528a9ee77046686644",
    "size": 281686
   },
   "document_metadata_search.ipynb": {
@@ -370,5 +370,5 @@
   }
  },
  "product": "NSDDD_v4.0_installer",
- "version": "2026.12.23.2"
+ "version": "2026.12.23.3"
 }

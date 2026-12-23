@@ -1,5 +1,12 @@
 [
   {
+    "version": "2026.12.23.3",
+    "date": "2026-12-23",
+    "changes": [
+      "Two documents corrected: page headers removed from the English of document 867 (Netherlands, 2022), and three Norwegian sentences in document 708 (Norway, 2005) that a page header had cut in two are whole again. NSDDD downloads the new data at the next start."
+    ]
+  },
+  {
     "version": "2026.12.23.2",
     "date": "2026-12-23",
     "changes": [
