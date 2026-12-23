@@ -187,57 +187,87 @@ def _download(name, size, sha, dest, log):
     return False
 
 
-def _swap_in(stage, target, mode):
-    target = Path(target)
-    if mode == 'merge':
-        # All or nothing: first move every file being replaced aside (this fails at once on a file another program holds
-        # open, such as the index of a copy of NSDDD that is still running, before anything has changed), then move the new
-        # files in; on any failure put the old files back. Only then delete the old ones.
-        target.mkdir(parents=True, exist_ok=True)
-        aside, moved = [], []
-        try:
-            for item in stage.iterdir():
-                dest = target / item.name
-                if dest.exists() or dest.is_symlink():
-                    keep = dest.with_name(dest.name + '.upd_old')
-                    if keep.is_dir():
-                        shutil.rmtree(keep, ignore_errors=True)
-                    elif keep.exists():
-                        keep.unlink()
-                    os.replace(dest, keep)
-                    aside.append((dest, keep))
-            for item in stage.iterdir():
-                dest = target / item.name
-                shutil.move(str(item), str(dest))
-                moved.append(dest)
-        except Exception:
-            for dest in moved:
-                if dest.is_dir():
-                    shutil.rmtree(dest, ignore_errors=True)
-                else:
-                    dest.unlink(missing_ok=True)
-            for dest, keep in aside:
-                os.replace(keep, dest)
-            raise
-        for _, keep in aside:
-            if keep.is_dir():
-                shutil.rmtree(keep, ignore_errors=True)
-            else:
-                keep.unlink(missing_ok=True)
-        return
-    old = target.with_name(target.name + '.old')
-    shutil.rmtree(old, ignore_errors=True)
-    had = target.exists()
-    if had:
-        os.replace(target, old)
+# The swap covers every changed zip together: either all of them are in place, or all the old files are back. The list of
+# files being replaced is written down first, so that a start after a crash or power cut can put the old files back.
+JOURNAL = 'DATA_UPDATE_IN_PROGRESS.json'
+
+
+def _remove(path):
+    path = Path(path)
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    elif path.exists() or path.is_symlink():
+        path.unlink()
+
+
+def _plan(stages, data_dir, xhr_dir):
+    """[(new item, installed item, where the old one is kept)] for every staged zip."""
+    plan = []
+    for name, stage in stages:
+        sub, mode = TARGETS[name]
+        target = xhr_dir if sub == '@XHR' else Path(data_dir) / sub
+        if mode == 'merge':
+            target.mkdir(parents=True, exist_ok=True)
+            plan += [(item, target / item.name, target / (item.name + '.upd_old')) for item in stage.iterdir()]
+        else:
+            plan.append((stage, target, target.with_name(target.name + '.old')))
+    return plan
+
+
+def _undo(data_dir):
+    """Put every old file back from the journal. Raises when one cannot be moved; the journal then stays."""
+    path = Path(data_dir) / JOURNAL
+    for e in reversed(json.loads(path.read_text(encoding='utf-8'))):
+        dest, keep = Path(e['dest']), Path(e['keep'])
+        if keep.exists() or keep.is_symlink():
+            _remove(dest)
+            os.replace(keep, dest)
+        elif not e['had']:
+            _remove(dest)
+    path.unlink()
+
+
+def recover(app_dir, log=print):
+    """Finish undoing a data update that was interrupted. True when the installed data is one complete version."""
+    data_dir, _ = locate(app_dir)
+    if data_dir is None or not (data_dir / JOURNAL).exists():
+        return True
     try:
-        shutil.move(str(stage), str(target))
-    except Exception:
-        if had:
-            shutil.rmtree(target, ignore_errors=True)
-            os.replace(old, target)
+        _undo(data_dir)
+        log('  A data update was interrupted earlier; the previous data has been put back.')
+        return True
+    except Exception as e:
+        log(f'  A data update was interrupted and the previous data could not be put back ({e}).')
+        return False
+
+
+def _swap_all(stages, data_dir, xhr_dir, record):
+    """Swap in every staged zip and call record(); on any failure put every old file back and raise."""
+    plan = _plan(stages, data_dir, xhr_dir)
+    for _, dest, keep in plan:
+        if dest.exists() or dest.is_symlink():
+            _remove(keep)              # left by an update that had finished
+    journal = Path(data_dir) / JOURNAL
+    part = journal.with_suffix('.tmp')
+    part.write_text(json.dumps([{'dest': str(d), 'keep': str(k), 'had': d.exists() or d.is_symlink()} for _, d, k in plan]),
+                    encoding='utf-8')
+    os.replace(part, journal)
+    try:
+        for _, dest, keep in plan:     # fails at once on a file a running copy of NSDDD holds open, before anything new is in
+            if dest.exists() or dest.is_symlink():
+                os.replace(dest, keep)
+        for new, dest, _ in plan:
+            shutil.move(str(new), str(dest))
+        record()
+    except BaseException:
+        _undo(data_dir)
         raise
-    shutil.rmtree(old, ignore_errors=True)
+    journal.unlink()                   # from here the new data is complete
+    for _, _, keep in plan:
+        try:
+            _remove(keep)
+        except OSError:
+            pass
 
 
 def _catalogue(data_dir):
@@ -276,10 +306,10 @@ def describe_changes(before, after):
 
 def apply(app_dir, manifest, changed, log=print):
     """Download, check, unpack, then swap in the changed zips. Returns a dict (version, plus the documents and
-    countries added or removed) on success, or False. Installed files are untouched when anything fails before the
-    final swap."""
+    countries added or removed) on success, or False. All zips are swapped in together: when anything fails, every
+    installed file is put back."""
     data_dir, xhr_dir = locate(app_dir)
-    if data_dir is None or not changed:
+    if data_dir is None or not changed or not recover(app_dir, log):
         return False
     need = sum(int(manifest['files'][n].get('size', 0)) for n in changed)
     free = shutil.disk_usage(data_dir).free
@@ -289,7 +319,7 @@ def apply(app_dir, manifest, changed, log=print):
     tmp = data_dir / '_update'
     shutil.rmtree(tmp / 'stage', ignore_errors=True)
     tmp.mkdir(parents=True, exist_ok=True)
-    stages, done = [], {}
+    stages = []
     before = _catalogue(data_dir)
     try:
         for i, name in enumerate(changed, 1):
@@ -303,26 +333,27 @@ def apply(app_dir, manifest, changed, log=print):
             with zipfile.ZipFile(zpath) as z:
                 z.extractall(stage)
             stages.append((name, stage))
-        for name, stage in stages:
-            sub, mode = TARGETS[name]
-            _swap_in(stage, xhr_dir if sub == '@XHR' else data_dir / sub, mode)
-            done[name] = manifest['files'][name]['sha256']
         version, have = read_state(data_dir)
-        have.update(done)
-        write_state(data_dir, manifest['data_version'], have, manifest.get('notes', ''))
+        have.update({name: manifest['files'][name]['sha256'] for name, _ in stages})
+        state = data_dir / STATE
+        was = state.read_bytes() if state.exists() else None
+
+        def record():
+            try:
+                write_state(data_dir, manifest['data_version'], have, manifest.get('notes', ''))
+            except BaseException:
+                if was is None:
+                    state.unlink(missing_ok=True)
+                else:
+                    state.write_bytes(was)
+                raise
+        _swap_all(stages, data_dir, xhr_dir, record)
         return dict(describe_changes(before, _catalogue(data_dir)), version=manifest['data_version'])
     except Exception as e:
-        if not done:
+        if (data_dir / JOURNAL).exists():
+            log(f'  The data update stopped part-way ({e}) and the previous data could not be put back.')
+        else:
             log(f'  The data update did not finish ({e}); the data is unchanged or was restored.')
-        else:       # earlier zips are already in place: record them, so the next start fetches only what is missing
-            try:
-                version, have = read_state(data_dir)
-                have.update(done)
-                write_state(data_dir, version, have, '')
-            except Exception:
-                pass
-            log(f'  The data update stopped part-way ({e}). Already installed: {", ".join(sorted(done))}. '
-                'The rest is fetched the next time NSDDD starts; until then search results may mix old and new data.')
         return False
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

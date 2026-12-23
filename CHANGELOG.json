@@ -1,5 +1,16 @@
 [
   {
+    "version": "2026.12.23.1",
+    "date": "2026-12-23",
+    "changes": [
+      "The data now holds 851 documents from 126 countries. Added: Japan's National Security Strategy and National Defense Strategy of 2026, each in English and Japanese. Switzerland's Security Policy Strategy 2026 is now the official English edition with the German beside it, in place of a machine translation. The search index has been rebuilt (about 1.75 million segments: sentences, headings and list items). NSDDD downloads the new data at the next start.",
+      "Many texts have been corrected against their PDFs: sentences cut at a line, column or page break are joined, about 1,300 dates and figures lost at line breaks are restored, and misread words, repeated passages, running heads and contents lists are put right or removed. Where the original changed, the English was translated again.",
+      "Links between the original language and the English have been corrected in many documents (about 1,070 links).",
+      "Data updates are safer: all changed files are swapped in together, and an update that is interrupted, for example by a power cut, is undone at the next start so that you never have half of an old version and half of a new one.",
+      "Known limits: some figures in tables and printed paragraph numbers are not reproduced, a few poorly scanned documents keep reading errors, and the Chinese text of document 348 (Taiwan, 2004) still has characters that could not be confirmed. Check the PDF before quoting. The README now says that the copyright status of the documents depends on the issuing country and has not been checked document by document."
+    ]
+  },
+  {
     "version": "2026.12.18.1",
     "date": "2026-12-18",
     "changes": [

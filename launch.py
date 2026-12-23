@@ -531,6 +531,16 @@ def update_lock(cwd: Path):
     yield False                      # the lock kept changing under us: leave updating to the other launch
 
 
+def data_is_whole(cwd: Path) -> bool:
+    """False while the installed data is a mixture of two versions (an update that was cut off and cannot be undone now)."""
+    import data_update
+    data_dir, _ = data_update.locate(cwd)
+    if data_dir is None or not (data_dir / data_update.JOURNAL).exists():
+        return True
+    with update_lock(cwd) as may_update:
+        return bool(may_update) and data_update.recover(cwd)
+
+
 def maybe_update_data(cwd: Path, apply: bool = True) -> bool:
     """Download new documents and other data changes published on the data release. Returns True when installed.
 
@@ -894,6 +904,10 @@ def main():
         with update_lock(cwd) as may_update:
             if may_update:
                 maybe_update_data(cwd, apply=True)       # data lives outside git, so it is always safe to update
+    if not data_is_whole(cwd):
+        print("❌ NSDDD did not start: a data update was cut off, and the search index and the document pages may not match.")
+        print("   Close every other NSDDD window and start NSDDD again. If this message comes back, run the installer again.")
+        raise SystemExit(1)
     try:
         import usage_ping                         # anonymous once-a-day start-up count; see usage_ping.py and the README
         usage_ping.ping_once_a_day(cwd, local_version(cwd))

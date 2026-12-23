@@ -6,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data_update as du
+import launch
 import release_signing as rs
 
 _TEST_SEED = bytes(range(32))           # a test key only: put in TRUSTED_KEYS for these tests, never used for releases
@@ -222,27 +223,75 @@ def test_file_in_use_leaves_every_installed_file_as_it_was(world, monkeypatch):
     assert du.read_state(data)[0] == du.BASELINE_VERSION
 
 
-def test_failure_after_one_zip_is_reported_honestly_and_resumes(world, monkeypatch):
+def _two_zips(world):
     app, data, web = world
-    publish(web, '2099.02.01.1', {'model_files.zip': {'segments.sqlite': 'new index'}, 'viewer_pages.zip': {'1.html': 'new viewer'}})
+    publish(web, '2099.02.01.1', {'model_files.zip': {'segments.sqlite': 'new index', 'extra.json': 'new file'},
+                                  'viewer_pages.zip': {'1.html': 'new viewer'}})
     manifest = du.fetch_manifest()
-    changed, _ = du.pending(app, manifest)
-    real, calls = du._swap_in, []
+    return app, data, manifest, du.pending(app, manifest)[0]
 
-    def flaky(stage, target, mode):
-        calls.append(target)
-        if len(calls) == 2:
-            raise OSError('disk full')
-        return real(stage, target, mode)
 
-    monkeypatch.setattr(du, '_swap_in', flaky)
-    log = []
-    assert not du.apply(app, manifest, changed, log=log.append)
-    assert 'part-way' in ' '.join(log) and 'unchanged' not in ' '.join(log)
-    assert (data / 'model' / 'segments.sqlite').read_text() == 'new index'          # the first zip is in place
-    assert (app / 'XHR' / '1.html').read_text() == 'old viewer'                      # the second was rolled back
-    monkeypatch.setattr(du, '_swap_in', real)
-    changed_again, _ = du.pending(app, manifest)
-    assert changed_again == ['viewer_pages.zip']                                     # only the missing zip is fetched
-    assert du.apply(app, manifest, changed_again, log=lambda *_: None)
+def _content(app, data):
+    return ((data / 'model' / 'segments.sqlite').read_text(), (app / 'XHR' / '1.html').read_text(),
+            (data / 'model' / 'extra.json').exists())
+
+
+@pytest.mark.parametrize('step', ['replace', 'move', 'state'])
+@pytest.mark.parametrize('nth', [1, 2, 3])
+def test_a_failure_at_any_step_leaves_all_the_old_data(world, monkeypatch, step, nth):
+    """Audit 2026-12-22, F13: a failure on the second zip left a new index beside old viewer pages, and NSDDD started."""
+    app, data, manifest, changed = _two_zips(world)
+    owner, attr = {'replace': (du.os, 'replace'), 'move': (du.shutil, 'move'), 'state': (du, 'write_state')}[step]
+    real, calls, broken = getattr(owner, attr), [], []
+
+    def flaky(src, dst, *a, **k):
+        watched = step != 'replace' or str(dst).endswith(('.upd_old', '.old'))
+        if watched and not broken:
+            calls.append(dst)
+            if len(calls) == (1 if step == 'state' else nth):
+                broken.append(1)
+                raise OSError('disk full')
+        return real(src, dst, *a, **k)
+    monkeypatch.setattr(owner, attr, flaky)
+    result = du.apply(app, manifest, changed, log=lambda *_: None)
+    if not broken:                      # fewer steps than nth: the update went through
+        assert result and _content(app, data) == ('new index', 'new viewer', True)
+        return
+    assert not result
+    assert _content(app, data) == ('old index', 'old viewer', False)
+    assert du.read_state(data)[0] == du.BASELINE_VERSION
+    assert not (data / du.JOURNAL).exists()
+    monkeypatch.setattr(owner, attr, real)
+    assert du.apply(app, manifest, du.pending(app, manifest)[0], log=lambda *_: None)
+    assert _content(app, data) == ('new index', 'new viewer', True)
     assert du.pending(app, manifest)[0] == []
+
+
+def test_a_start_after_a_crash_puts_the_old_data_back(world, monkeypatch):
+    app, data, manifest, changed = _two_zips(world)
+    real, calls = du.shutil.move, []
+
+    def dies(src, dst, *a, **k):
+        calls.append(dst)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        return real(src, dst, *a, **k)
+    monkeypatch.setattr(du.shutil, 'move', dies)
+    undo = du._undo
+    monkeypatch.setattr(du, '_undo', lambda d: None)              # the program is gone before it can put anything back
+    with pytest.raises(KeyboardInterrupt):
+        du.apply(app, manifest, changed, log=lambda *_: None)
+    monkeypatch.setattr(du, '_undo', undo)
+    monkeypatch.setattr(du.shutil, 'move', real)
+    assert (data / du.JOURNAL).exists()
+    assert launch.data_is_whole(app)
+    assert _content(app, data) == ('old index', 'old viewer', False)
+
+
+def test_mixed_data_that_cannot_be_put_back_blocks_the_start(world, monkeypatch):
+    app, data, manifest, changed = _two_zips(world)
+    (data / du.JOURNAL).write_text('[]')
+    monkeypatch.setattr(du, '_undo', lambda d: (_ for _ in ()).throw(OSError('file in use')))
+    assert not launch.data_is_whole(app)
+    assert not du.apply(app, manifest, changed, log=lambda *_: None)
+    assert _content(app, data)[0] == 'old index'
