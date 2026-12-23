@@ -5,20 +5,20 @@
    "size": 420
   },
   ".github/workflows/tests.yml": {
-   "sha256": "8bb4e59f3fa2dbb7780a33732844ce301e02199efd41af7bca7eb5a427b7dd5a",
-   "size": 2483
+   "sha256": "aae3d8abf7d652dd0b80e87b6515d4f8dac93feb699b076e9bbe66f5e733e2ad",
+   "size": 2670
   },
   ".gitignore": {
    "sha256": "4e9fbc4e6d24867c5156d16562c10eee6a1b9b74f8cd03a6f949a27304cc452f",
    "size": 3080
   },
   "CHANGELOG.json": {
-   "sha256": "a854fa9d32122b97ed6bab54f2fe5c5e15c20f3f949414465fd95c3671bdfce3",
-   "size": 25034
+   "sha256": "9d783361242344780a0dae5f90a7d380cccd7584bfbc94177e6da7253ee56023",
+   "size": 25638
   },
   "FOR_IT_DEPARTMENTS.md": {
-   "sha256": "10f65c5da6c71f5837446be465f511b3ea7b994151502378445af40980103bd1",
-   "size": 8248
+   "sha256": "cf8619f3ddda8550c057cf9276182db520fbace77a01ab7006d39ededd9f37d4",
+   "size": 8577
   },
   "Install NSDDD.command": {
    "sha256": "93a63758814fe52151018845a48a36f74269fd6b7fbf8eb284a44e63efdffeb0",
@@ -57,7 +57,7 @@
    "size": 399
   },
   "VERSION": {
-   "sha256": "8b3f71f4b36215ed423970fc701e335ec21c9bc0920294f6c2c9aeffb2c37393",
+   "sha256": "cb2dcda41ff537a13457456efa35af0f139da38769296cda88fa18832a76ce24",
    "size": 13
   },
   "_library/__init__.py": {
@@ -133,7 +133,7 @@
    "size": 318
   },
   "config.py": {
-   "sha256": "b4b5c91b0b40bea9b0e42a9dd4d8d5d08b01e4e6a32131e621dffc907469ed18",
+   "sha256": "bef9d759dd1dbcf14a77c40d0aafdebdd3409bbb34ffb19200592589a58babfd",
    "size": 6238
   },
   "constraints-intel-mac.txt": {
@@ -149,7 +149,7 @@
    "size": 16687
   },
   "document_metadata_4.0.csv": {
-   "sha256": "e860f64c5a4d4937ad4dcdc579e1ae9c87000a24406e3341f9e7da0bbd278671",
+   "sha256": "60758111b2fdf7925013cded833a538a47c5860b51435c2ce4ef17c88c7f339b",
    "size": 281686
   },
   "document_metadata_search.ipynb": {
@@ -370,5 +370,5 @@
   }
  },
  "product": "NSDDD_v4.0_installer",
- "version": "2026.12.23.1"
+ "version": "2026.12.23.2"
 }

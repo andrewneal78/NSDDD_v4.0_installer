@@ -1,5 +1,13 @@
 [
   {
+    "version": "2026.12.23.2",
+    "date": "2026-12-23",
+    "changes": [
+      "About 100 corrections to machine translations in 49 documents: wrong names, missing figures, sentences that belonged to a neighbouring passage. About 170 links between the original language and the English are corrected or added. NSDDD downloads the new data at the next start.",
+      "For IT departments: the security check of the pinned packages now accepts one new advisory for Pillow (CVE-2026-137940), which has no fixed version yet and is in a function NSDDD does not use. See FOR_IT_DEPARTMENTS.md."
+    ]
+  },
+  {
     "version": "2026.12.23.1",
     "date": "2026-12-23",
     "changes": [

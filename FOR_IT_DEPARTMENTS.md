@@ -91,10 +91,13 @@ Privacy & Security > *Open Anyway*), or the user can run `python3 install.py` an
 CycloneDX SBOMs of every pinned package are in `sbom/` (`nsddd-constraints.cdx.json`, and
 `nsddd-constraints-intel-mac.cdx.json` for Intel Macs). A GitHub Actions job runs `pip-audit` on every change.
 
-Known, accepted issues (checked 2026-12-06):
+Known, accepted issues (checked 2026-12-23):
 
 - `diskcache` 5.6.3 (PYSEC-2026-2447, no fixed version yet) is used only by the optional AI-headings runtime
   (`llama-cpp-python`), for a cache in the user's own folder.
+- `pillow` 13.0.0 (CVE-2026-137940, published 2026-12-22, no fixed version yet): a crafted TIFF can crash a program that
+  uses Pillow's `ImageMath` division. NSDDD does not use `ImageMath` and does not open image files; Pillow is installed
+  because other packages need it. It will be updated when a fixed version is published.
 - **Intel Macs** stay on PyTorch 2.2.2, the last release built for them, and therefore on the matching versions of
   `transformers` and `sentence-transformers`, which have published advisories. The model files NSDDD loads are its own
   (shipped in the signed data release, in safetensors format), not downloaded from third parties. Apple-silicon Macs,
