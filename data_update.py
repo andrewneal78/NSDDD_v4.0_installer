@@ -247,10 +247,18 @@ def _swap_all(stages, data_dir, xhr_dir, record):
     for _, dest, keep in plan:
         if dest.exists() or dest.is_symlink():
             _remove(keep)              # left by an update that had finished
+    # The version record is put back with the data: a computer that stopped just after record() used to start with the old data
+    # under the new version number, and was never offered the update again (second audit 2026-12-23, G11).
+    state = Path(data_dir) / STATE
+    state_keep = state.with_name(state.name + '.upd_old')
+    _remove(state_keep)
+    had_state = state.exists()
+    if had_state:
+        shutil.copy2(state, state_keep)
     journal = Path(data_dir) / JOURNAL
     part = journal.with_suffix('.tmp')
-    part.write_text(json.dumps([{'dest': str(d), 'keep': str(k), 'had': d.exists() or d.is_symlink()} for _, d, k in plan]),
-                    encoding='utf-8')
+    part.write_text(json.dumps([{'dest': str(d), 'keep': str(k), 'had': d.exists() or d.is_symlink()} for _, d, k in plan]
+                               + [{'dest': str(state), 'keep': str(state_keep), 'had': had_state}]), encoding='utf-8')
     os.replace(part, journal)
     try:
         for _, dest, keep in plan:     # fails at once on a file a running copy of NSDDD holds open, before anything new is in
@@ -263,7 +271,7 @@ def _swap_all(stages, data_dir, xhr_dir, record):
         _undo(data_dir)
         raise
     journal.unlink()                   # from here the new data is complete
-    for _, _, keep in plan:
+    for keep in [k for _, _, k in plan] + [state_keep]:
         try:
             _remove(keep)
         except OSError:

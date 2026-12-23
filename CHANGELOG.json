@@ -1,5 +1,16 @@
 [
   {
+    "version": "2026.12.23.4",
+    "date": "2026-12-23",
+    "changes": [
+      "Corrections after an outside audit. About 300 passages are put right, among them English sentences that repairs of 21 to 23 December had cut, moved or overwritten, and about 780 links between the original language and the English are set again. The 125 documents changed are: 11, 13, 30, 51, 69, 79, 103, 104, 137-140, 181, 183, 240, 263, 264, 346-348, 419, 445, 447, 449, 452-456, 471, 472, 474, 492, 493, 498, 500, 506, 510, 522, 526, 547, 549, 554, 555, 561, 566, 573, 578, 584, 618, 624, 636, 642, 670, 671, 678, 684, 695, 699, 706-716, 723, 724, 739, 743, 746, 747, 749, 764, 765, 772, 778, 787, 796, 797, 800, 801, 808-810, 812, 814, 818, 822, 828, 837, 845-847, 852, 854-856, 858, 859, 862-864, 870, 872, 877-879, 886, 890, 891, 895, 896, 904-906, 908, 909, 911, 912, 923.",
+      "How far to trust the text: the audit found an error in 36 of 84 pages chosen at random (43%), mostly text out of order or missing at page breaks, columns, boxes and footnotes. The corpus is good for searching. Quote and count from the PDF.",
+      "New labels: 242 documents are marked as machine translations in the search results and in the document viewer, and 19 poor scans are marked 'Unverified scan'. The catalogue has a new last column, 'Text check'.",
+      "A data update that is interrupted at the last step is now undone completely.",
+      "The search index has been rebuilt (1,753,560 segments: sentences, headings and list items). NSDDD downloads the new data at the next start."
+    ]
+  },
+  {
     "version": "2026.12.23.3",
     "date": "2026-12-23",
     "changes": [

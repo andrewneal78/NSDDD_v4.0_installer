@@ -295,3 +295,32 @@ def test_mixed_data_that_cannot_be_put_back_blocks_the_start(world, monkeypatch)
     assert not launch.data_is_whole(app)
     assert not du.apply(app, manifest, changed, log=lambda *_: None)
     assert _content(app, data)[0] == 'old index'
+
+
+@pytest.mark.parametrize('had_state', [False, True])
+def test_a_stop_just_after_the_version_was_recorded(world, monkeypatch, had_state):
+    """Second audit 2026-12-23, G11: the next start put the old data back under the new version number, for good."""
+    app, data, manifest, changed = _two_zips(world)
+    if had_state:
+        du.write_state(data, '2027.01.01.1', {'model_files.zip': 'old'})
+    before = du.read_state(data)
+    undo, unlink = du._undo, du.Path.unlink
+
+    def dies(self, *a, **k):
+        if self.name == du.JOURNAL:
+            raise KeyboardInterrupt
+        return unlink(self, *a, **k)
+    monkeypatch.setattr(du, '_undo', lambda d: None)
+    monkeypatch.setattr(du.Path, 'unlink', dies)
+    with pytest.raises(KeyboardInterrupt):
+        du.apply(app, manifest, changed, log=lambda *_: None)
+    monkeypatch.setattr(du, '_undo', undo)
+    monkeypatch.setattr(du.Path, 'unlink', unlink)
+    assert (data / du.JOURNAL).exists()
+    assert launch.data_is_whole(app)
+    assert _content(app, data) == ('old index', 'old viewer', False)
+    assert du.read_state(data) == before                          # old data, old version number
+    assert du.pending(app, manifest)[0]                           # and the update is offered again
+    assert du.apply(app, manifest, du.pending(app, manifest)[0], log=lambda *_: None)
+    assert _content(app, data) == ('new index', 'new viewer', True)
+    assert not list(data.glob('*.upd_old'))

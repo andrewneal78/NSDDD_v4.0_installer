@@ -22,7 +22,7 @@ NOTE_743 = ('Official English edition and official German edition; aligned by me
 NOTEBOOK_FUNCS = ['_doc_languages', '_orig_lang_name', '_native_note', '_is_official_pair', '_official_pair_note',
                   '_edition_label', '_english_label', '_matched_language', '_seg_lang', '_lang_badge', '_aligned_other',
                   '_seg_nums', '_collapse_pairs', '_voila_base', 'segment_links', 'segment_links_html', '_has_original',
-                  '_num_tag', '_build_result_context_html', '_render_result_card']
+                  '_catalogue_value', '_is_machine_translation', '_unverified_scan', '_num_tag', '_build_result_context_html', '_render_result_card']
 NOTEBOOK_VARS = ['LANG_LABEL', 'MIN_ALIGN_SIM', 'MIN_DOC_ANCHOR', 'OFFICIAL_PAIR_NOTE', '_NATIVE_NOTES']
 
 
@@ -156,3 +156,42 @@ def test_generated_parallel_page_names_official_editions_and_shows_the_note_once
     page = (dest / '712_bilingual.html').read_text(encoding='utf-8')
     assert '<th>Original</th><th>English</th>' in page and 'Official' not in page
     assert page.index('Original sentence of 712.') < page.index('English sentence of 712.')
+
+
+def test_machine_translations_and_unverified_scans_are_labelled():
+    """Second audit 2026-12-23, G10 and G04."""
+    from mcp_server_local import engine
+    ns = _notebook_ns()
+    df = ns['METADATA']['documents']
+    df['Text source'] = ['Official English edition', 'Official English edition', 'Machine translation']
+    df['Text check'] = ['Words found in a reading of the PDF', 'Unverified scan: check the PDF', '']
+    for seg_id in ('712/1', '712/o/1'):
+        assert '<em>English (machine translation):</em>' in _card(ns, seg_id)
+    assert ns['_matched_language']('712/1') == 'English (machine translation)'
+    assert 'English (machine translation)' in ns['_lang_badge']('en', '712')
+    assert 'Unverified scan' in _card(ns, '670/1') and 'Unverified scan' not in _card(ns, '743/1')
+    assert 'machine translation' in engine._multilingual_fields(ns, '712/1', 400)['text_warning']
+    assert 'Unverified scan' in engine._multilingual_fields(ns, '670/o/1', 400)['text_warning']
+    assert 'text_warning' not in engine._multilingual_fields(ns, '743/1', 400)
+
+
+def test_generated_pages_carry_the_machine_translation_and_scan_labels(tmp_path):
+    from _library.viewers import ensure_viewers
+    model, dest, meta = tmp_path / 'model', tmp_path / 'XHR', tmp_path / 'metadata'
+    model.mkdir(); meta.mkdir()
+    md = _model_dict()
+    (model / 'documents_dict.json').write_text(json.dumps(md['documents_dict']))
+    (model / 'alignment_dict.json').write_text(json.dumps(md['alignment_dict']))
+    pd.DataFrame({'File prefix': ['743', '670', '712'], 'Native edition note': [NOTE_743, '', ''],
+                  'Text source': ['Official English edition', 'Official English edition', 'Machine translation'],
+                  'Text check': ['', 'Unverified scan: check the PDF', '']}).to_csv(meta / 'document_metadata.csv', index=False)
+    with closing(sqlite3.connect(model / 'segments.sqlite')) as con, con:
+        con.execute('CREATE TABLE seg(id TEXT, text TEXT, doc TEXT, row INTEGER)')
+        con.executemany('INSERT INTO seg VALUES (?,?,?,?)',
+                        [(sid, v['text'], sid.split('/')[0], i) for i, (sid, v) in enumerate(md['segments_dict'].items())])
+    ensure_viewers(model, dest)
+    page = lambda n: (dest / n).read_text(encoding='utf-8')
+    assert 'Machine translation.' in page('712.html') and 'Machine translation.' not in page('712_original.html')
+    assert '<th>English (machine translation)</th>' in page('712_bilingual.html')
+    assert all('Unverified scan.' in page(n) for n in ('670.html', '670_original.html', '670_bilingual.html'))
+    assert not any(w in page(n) for n in ('743.html', '743_bilingual.html') for w in ('Machine translation.', 'Unverified scan.'))

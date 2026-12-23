@@ -21,15 +21,35 @@ const el=document.getElementById(id);if(el){el.classList.add('target');el.scroll
 OFFICIAL_PAIR_NOTE = 'Official English edition and official'   # start of the catalogue note for official pairs
 
 
-def _native_notes(model_dir):
-    """{prefix: 'Native edition note'} from the installed catalogue (empty when it has no such column)."""
+MACHINE = ('Machine translation. The English text was translated by machine. It is not an official translation. '
+           'Check the original before quoting.')
+UNVERIFIED = ('Unverified scan. This text was read by machine from page images and has known reading errors. '
+              'Check the PDF before quoting.')
+
+
+def _warnings(row, side):
+    """What a reader must know before quoting (outside audit, December 2026). side: english | original | both."""
+    out = []
+    if (row.get('Text source') or '').strip() == 'Machine translation' and side != 'original':
+        out.append(MACHINE)
+    if (row.get('Text check') or '').strip().startswith('Unverified scan'):
+        out.append(UNVERIFIED)
+    return ''.join('<p class="note"><strong>' + escape(t) + '</strong></p>' for t in out)
+
+
+def _catalogue_rows(model_dir):
+    """{prefix: catalogue row} from the installed catalogue (empty when it cannot be read)."""
     path = Path(model_dir).parent / 'metadata' / 'document_metadata.csv'
     try:
         with path.open(encoding='utf-8-sig', newline='') as f:
-            return {str(r.get('File prefix') or '').split('.')[0]: (r.get('Native edition note') or '').strip()
-                    for r in csv.DictReader(f)}
+            return {str(r.get('File prefix') or '').split('.')[0]: r for r in csv.DictReader(f)}
     except (OSError, csv.Error):
         return {}
+
+
+def _native_notes(model_dir):
+    """{prefix: 'Native edition note'} from the installed catalogue (empty when it has no such column)."""
+    return {k: (r.get('Native edition note') or '').strip() for k, r in _catalogue_rows(model_dir).items()}
 
 
 def _other_language(info):
@@ -57,7 +77,8 @@ def ensure_viewers(model_dir, destination):
     model_dir, destination = Path(model_dir), Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     docs = json.loads((model_dir / 'documents_dict.json').read_text(encoding='utf-8'))
-    notes = _native_notes(model_dir)
+    rows = _catalogue_rows(model_dir)
+    notes = {k: (r.get('Native edition note') or '').strip() for k, r in rows.items()}
     align = json.loads((model_dir / 'alignment_dict.json').read_text(encoding='utf-8'))
     created = 0
     with closing(sqlite3.connect((model_dir / 'segments.sqlite').resolve().as_uri() + '?mode=ro', uri=True)) as con:
@@ -73,7 +94,8 @@ def ensure_viewers(model_dir, destination):
                 if path.is_file() and path.stat().st_size:
                     continue
                 with path.with_suffix('.tmp').open('w', encoding='utf-8') as f:
-                    f.write(STYLE + '<h1>' + escape(info.get('name', doc)) + '</h1>')
+                    f.write(STYLE + '<h1>' + escape(info.get('name', doc)) + '</h1>'
+                            + _warnings(rows.get(str(doc), {}), 'original' if original else 'english'))
                     for sid, text in con.execute('SELECT id,text FROM seg WHERE doc=? ORDER BY row', (doc,)):
                         if ('/o/' in sid) == original:
                             f.write(f'<p id="{escape(sid.rsplit("/",1)[1], quote=True)}">{escape(text)}</p>\n')
@@ -91,12 +113,14 @@ def ensure_viewers(model_dir, destination):
             row = ((lambda o, e: '<tr><td>' + e + '</td><td>' + o + '</td></tr>') if official else
                    (lambda o, e: '<tr><td>' + o + '</td><td>' + e + '</td></tr>'))
             with path.with_suffix('.tmp').open('w', encoding='utf-8') as f:
-                f.write(STYLE + '<h1>' + escape(info.get('name', doc)) + '</h1>')
+                f.write(STYLE + '<h1>' + escape(info.get('name', doc)) + '</h1>' + _warnings(rows.get(str(doc), {}), 'both'))
                 if official:
                     f.write('<p class="note">' + escape(official) + '</p><table><thead><tr><th>Official English edition</th><th>Official ' +
                             escape(_other_language(info)) + ' edition</th></tr></thead><tbody>')
                 else:
-                    f.write('<table><thead><tr><th>Original</th><th>English</th></tr></thead><tbody>')
+                    machine = (rows.get(str(doc), {}).get('Text source') or '').strip() == 'Machine translation'
+                    f.write('<table><thead><tr><th>Original</th><th>English' + (' (machine translation)' if machine else '')
+                            + '</th></tr></thead><tbody>')
                 seen = set()
                 for original, english, *_ in align[doc]:
                     f.write(row(''.join(paragraph(s, 'o') for s in original), ''.join(paragraph(s, 'e') for s in english)))

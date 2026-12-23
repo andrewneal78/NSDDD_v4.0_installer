@@ -238,6 +238,14 @@ def _multilingual_fields(ns: Dict[str, Any], segment_id: str,
     if official:
         out['edition'] = _edition('en' if not is_original else lang)
         out['document_note'] = ns['_official_pair_note'](prefix)
+    # A reader must be able to tell a machine translation and an unverified scan from the government's own words.
+    warnings = []
+    if ns.get('_is_machine_translation') and ns['_is_machine_translation'](prefix):
+        warnings.append('The English is a machine translation, not an official one: quote the original language, or say so.')
+    if ns.get('_unverified_scan') and ns['_unverified_scan'](prefix):
+        warnings.append('Unverified scan: read by machine from page images, with known reading errors. Check the PDF before quoting.')
+    if warnings:
+        out['text_warning'] = ' '.join(warnings)
 
     # Aligned counterpart in the other language. _aligned_other returns
     # (text, label, lang, flag, other_ids); flag '' none, 'low' weak link,

@@ -38,6 +38,9 @@ English did not match; they are genuine hits and count. Pass count_passages_once
 - Official pairs: a result with `edition` ('official English edition' / 'official {Language} edition') comes from a \
 document published officially in both languages. Neither side is a translation; the English is the edition of record \
 and the two are aligned by meaning, not sentence for sentence (`document_note` gives the catalogue note).
+- `text_warning` marks machine translations and unverified scans. Never present a machine translation as the government's own \
+words. A segment is a sentence, heading, list item or part of one, and can join or miss text at page breaks, columns and \
+boxes: check the PDF before quoting.
 - `result_limit` only limits what is returned inline; `num_results` is the full count.
 - Compare countries per segment of their documents, not by raw counts: long or numerous documents dominate.
 - A topic not being retrieved is not evidence that a country lacks it. Check which documents the country \
